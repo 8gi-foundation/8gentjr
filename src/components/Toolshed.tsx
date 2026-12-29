@@ -7,20 +7,18 @@ import {
   TOOL_CATEGORIES,
   TOOLSHED_NAME,
   getToolsByCategory,
-  getTotalStars,
   type Tool,
   type ToolCategory,
 } from '@/lib/toolshed';
 
 /**
- * Toolshed — visual grid of tools with categories, star counts,
+ * Toolshed — visual grid of tools with categories
  * and unlock states. CSS-only animations (no Framer Motion).
  */
 
 export function Toolshed() {
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory | null>(null);
-  const totalStars = getTotalStars();
 
   const handleToolTap = useCallback(
     (tool: Tool) => {
@@ -49,10 +47,7 @@ export function Toolshed() {
             ? TOOL_CATEGORIES.find((c) => c.id === selectedCategory)?.name ?? selectedCategory
             : TOOLSHED_NAME}
         </h1>
-        <div className="flex items-center gap-2 bg-yellow-100 px-3 py-2 rounded-full">
-          <span className="text-2xl">⭐</span>
-          <span className="text-xl font-bold text-yellow-700">{totalStars}</span>
-        </div>
+        <div className="w-12" />
       </header>
 
       {/* Content */}
@@ -118,13 +113,6 @@ function ToolGrid({ tools, onToolTap }: { tools: Tool[]; onToolTap: (t: Tool) =>
         >
           <span className="text-4xl">{tool.icon}</span>
           <span className="text-sm font-bold text-white drop-shadow-sm text-center">{tool.name}</span>
-
-          {tool.stars > 0 && (
-            <div className="absolute top-1 right-1 bg-yellow-400 rounded-full px-2 py-0.5 flex items-center gap-1">
-              <span className="text-xs">⭐</span>
-              <span className="text-xs font-bold">{tool.stars}</span>
-            </div>
-          )}
 
           {!tool.unlocked && (
             <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
