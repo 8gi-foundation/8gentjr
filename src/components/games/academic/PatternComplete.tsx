@@ -36,16 +36,12 @@ function pickRound() {
 
 export default function PatternComplete() {
   const [round, setRound] = useState(pickRound);
-  const [score, setScore] = useState(0);
-  const [total, setTotal] = useState(0);
   const [celebration, setCelebration] = useState(false);
   const [wrongPick, setWrongPick] = useState<string | null>(null);
 
   const handlePick = useCallback((pick: string) => {
     if (celebration) return;
-    setTotal((t) => t + 1);
     if (pick === round.answer) {
-      setScore((s) => s + 1);
       setCelebration(true);
       setTimeout(() => {
         setCelebration(false);
@@ -61,10 +57,6 @@ export default function PatternComplete() {
     <div className="text-center p-6 font-sans">
       <h2 className="text-[28px] mb-2">{"\u{1F9E9}"} Pattern Complete</h2>
       <p className="text-gray-500 mb-4">What comes next in the pattern?</p>
-
-      <div className="text-sm mb-4 text-gray-400">
-        Score: <strong className="text-green-600">{score}</strong> / {total}
-      </div>
 
       {celebration && <div className="text-5xl mb-3">{"\u{1F389}"} Perfect! {"\u{1F389}"}</div>}
 

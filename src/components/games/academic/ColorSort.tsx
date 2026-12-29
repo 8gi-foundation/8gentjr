@@ -26,8 +26,6 @@ function pickItems() {
 export default function ColorSort() {
   const [items, setItems] = useState(pickItems);
   const [current, setCurrent] = useState(0);
-  const [score, setScore] = useState(0);
-  const [total, setTotal] = useState(0);
   const [celebration, setCelebration] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -36,9 +34,7 @@ export default function ColorSort() {
 
   const handleBucket = useCallback((bucketColor: string) => {
     if (done || celebration) return;
-    setTotal((t) => t + 1);
     if (bucketColor === item.color) {
-      setScore((s) => s + 1);
       setCelebration(true);
       setTimeout(() => {
         setCelebration(false);
@@ -53,8 +49,6 @@ export default function ColorSort() {
   const restart = useCallback(() => {
     setItems(pickItems());
     setCurrent(0);
-    setScore(0);
-    setTotal(0);
     setCelebration(false);
   }, []);
 
@@ -64,14 +58,12 @@ export default function ColorSort() {
       <p className="text-gray-500 mb-4">Put each item in the right color bucket!</p>
 
       <div className="text-sm mb-4 text-gray-400">
-        Score: <strong className="text-green-600">{score}</strong> / {total}
-        {" \u00B7 "} {current}/{items.length} sorted
+        {current}/{items.length} sorted
       </div>
 
       {done ? (
         <div>
           <div className="text-5xl mb-4">{"\u{1F3C6}"} All sorted! {"\u{1F3C6}"}</div>
-          <p className="text-xl text-green-600 font-bold">{score}/{total} correct</p>
           <button onClick={restart}
             className="mt-4 px-8 py-3 text-lg rounded-xl border-none bg-green-600 text-white cursor-pointer font-bold">
             Play Again

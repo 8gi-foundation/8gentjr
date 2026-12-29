@@ -14,7 +14,6 @@ export default function NumberBonds() {
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [round, setRound] = useState(1);
-  const [score, setScore] = useState(0);
 
   const generate = useCallback((r: number) => {
     setFeedback(null);
@@ -29,7 +28,7 @@ export default function NumberBonds() {
     setOptions(shuffle([answer, ...wrong]));
   }, []);
 
-  const handleStart = () => { setPhase("play"); setRound(1); setScore(0); setTimeout(() => generate(1), 100); };
+  const handleStart = () => { setPhase("play"); setRound(1); setTimeout(() => generate(1), 100); };
 
   const answer = (num: number) => {
     if (feedback) return;
@@ -37,8 +36,6 @@ export default function NumberBonds() {
     const correct = targetSum - firstNumber;
     if (num === correct) {
       setFeedback("correct");
-      const s = score + 1;
-      setScore(s);
       setTimeout(() => {
         setFeedback(null);
         setSelected(null);
@@ -73,7 +70,6 @@ export default function NumberBonds() {
     <div className="flex flex-col items-center justify-center h-full gap-6 p-4">
       <div className="text-8xl">&#x1F9EE;</div>
       <h2 className="text-3xl font-bold text-center" style={{ color: "#4ECDC4" }}>Math Wizard!</h2>
-      <p className="text-xl text-center text-gray-700">Solved <span className="font-bold text-2xl" style={{ color: "#FF6B6B" }}>{score}</span> of {MAX_ROUNDS} number bonds!</p>
       <button onClick={handleStart} className="px-8 py-3 rounded-2xl border-none bg-[#4ECDC4] text-white font-bold text-lg cursor-pointer">Play Again</button>
     </div>
   );

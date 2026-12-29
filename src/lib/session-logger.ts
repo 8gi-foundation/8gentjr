@@ -1,7 +1,7 @@
 /**
  * Session Logger — Usage tracking via localStorage
  *
- * Logs word usage events and computes stats for the analytics dashboard.
+ * Logs word usage events, so the board can offer the words used most.
  * All data stays on-device — zero network calls.
  *
  * @see https://github.com/8gi-foundation/8gentjr/issues/24
@@ -15,14 +15,6 @@ export interface SessionEvent {
   type: "word_used" | "session_start" | "session_end";
   timestamp: number;
   data: Record<string, unknown>;
-}
-
-export interface SessionStats {
-  totalWords: number;
-  uniqueWords: number;
-  sessionsThisWeek: number;
-  streakDays: number;
-  topWords: { word: string; count: number }[];
 }
 
 // ---------------------------------------------------------------------------
@@ -118,70 +110,15 @@ export function getAllEvents(): SessionEvent[] {
   return [...getEvents(), ..._pending];
 }
 
-/** Compute aggregate stats from stored events (includes unflushed pending) */
-export function getSessionStats(): SessionStats {
-  const events = [...getEvents(), ..._pending];
-  const now = Date.now();
-
-  // --- words today ---
-  const todayStart = new Date();
-  todayStart.setHours(0, 0, 0, 0);
-  const todayMs = todayStart.getTime();
-
-  const wordsToday = events.filter(
-    (e) => e.type === "word_used" && e.timestamp >= todayMs,
-  );
-
-  const totalWords = wordsToday.length;
-
-  // --- unique words (all time) ---
-  const allWords = events
-    .filter((e) => e.type === "word_used" && typeof e.data.word === "string")
-    .map((e) => e.data.word as string);
-
-  const wordFreq = new Map<string, number>();
-  for (const w of allWords) {
-    wordFreq.set(w, (wordFreq.get(w) ?? 0) + 1);
+/** The words used most, most used first. Never a count: we do not measure the child. */
+export function getTopWords(limit = 5): string[] {
+  const freq = new Map<string, number>();
+  for (const e of getAllEvents()) {
+    if (e.type !== "word_used" || typeof e.data.word !== "string") continue;
+    freq.set(e.data.word, (freq.get(e.data.word) ?? 0) + 1);
   }
-  const uniqueWords = wordFreq.size;
-
-  // --- top 5 words ---
-  const topWords = [...wordFreq.entries()]
+  return [...freq.entries()]
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([word, count]) => ({ word, count }));
-
-  // --- sessions this week ---
-  const weekStart = new Date();
-  weekStart.setDate(weekStart.getDate() - weekStart.getDay()); // Sunday
-  weekStart.setHours(0, 0, 0, 0);
-  const weekMs = weekStart.getTime();
-
-  const sessionsThisWeek = events.filter(
-    (e) => e.type === "session_start" && e.timestamp >= weekMs,
-  ).length;
-
-  // --- streak days (consecutive days with at least one word event) ---
-  const daySet = new Set<string>();
-  for (const e of events) {
-    if (e.type === "word_used") {
-      const d = new Date(e.timestamp);
-      daySet.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
-    }
-  }
-
-  let streakDays = 0;
-  const cursor = new Date();
-  cursor.setHours(0, 0, 0, 0);
-  while (true) {
-    const key = `${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`;
-    if (daySet.has(key)) {
-      streakDays++;
-      cursor.setDate(cursor.getDate() - 1);
-    } else {
-      break;
-    }
-  }
-
-  return { totalWords, uniqueWords, sessionsThisWeek, streakDays, topWords };
+    .slice(0, limit)
+    .map(([word]) => word);
 }

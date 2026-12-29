@@ -30,7 +30,6 @@ export default function ColorMix() {
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [mixProgress, setMixProgress] = useState(0);
   const [round, setRound] = useState(1);
-  const [score, setScore] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => () => { if (intervalRef.current) clearInterval(intervalRef.current); }, []);
@@ -54,13 +53,12 @@ export default function ColorMix() {
     }, 50);
   }, []);
 
-  const handleStart = () => { setRound(1); setScore(0); setTimeout(generate, 100); };
+  const handleStart = () => { setRound(1); setTimeout(generate, 100); };
 
   const answer = (a: string) => {
     if (feedback) return;
     if (a === mix.result) {
       setFeedback("correct");
-      setScore((s) => s + 1);
       setTimeout(() => {
         setFeedback(null);
         if (round >= MAX_ROUNDS) setPhase("done");
@@ -90,7 +88,6 @@ export default function ColorMix() {
     <div className="flex flex-col items-center justify-center h-full gap-6 p-4">
       <div className="text-8xl">&#x1F308;</div>
       <h2 className="text-3xl font-bold text-center" style={{ color: "#FFB347" }}>Color Scientist!</h2>
-      <p className="text-xl text-center text-gray-700">Got <span className="font-bold text-2xl" style={{ color: "#FF6B6B" }}>{score}</span> of {MAX_ROUNDS} right!</p>
       <button onClick={handleStart} className="px-8 py-3 rounded-2xl border-none text-white font-bold text-lg cursor-pointer" style={{ backgroundColor: "#FFB347" }}>Play Again</button>
     </div>
   );

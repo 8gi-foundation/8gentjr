@@ -132,14 +132,10 @@ function PulseRing({ color }: { color: string }) {
 
 type Phase = "idle" | "playing" | "guessing" | "correct" | "wrong";
 
-const STREAK_WIN = 5;
-
 export function SoundDetective() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [answer, setAnswer] = useState<Note>(ALL_NOTES[0]);
   const [choices, setChoices] = useState<Note[]>([]);
-  const [streak, setStreak] = useState(0);
-  const [totalCorrect, setTotalCorrect] = useState(0);
   const [wrongNote, setWrongNote] = useState<string | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -176,21 +172,12 @@ export function SoundDetective() {
     (guessed: Note) => {
       if (phase !== "guessing") return;
       if (guessed.note === answer.note) {
-        const newStreak = streak + 1;
-        setStreak(newStreak);
-        setTotalCorrect((t) => t + 1);
         setPhase("correct");
-        // Play the note again as reward
+        // Play the note again
         const ctx = getCtx();
         playNote(ctx, answer.freq, 0.8);
-        // Brief pause then next round (or win screen)
-        timerRef.current = setTimeout(() => {
-          if (newStreak >= STREAK_WIN) {
-            setPhase("idle"); // reset to win screen
-          } else {
-            startRound();
-          }
-        }, 900);
+        // Brief pause then next round
+        timerRef.current = setTimeout(startRound, 900);
       } else {
         setWrongNote(guessed.note);
         setPhase("wrong");
@@ -203,7 +190,7 @@ export function SoundDetective() {
         }, 700);
       }
     },
-    [phase, answer, streak, getCtx, startRound],
+    [phase, answer, getCtx, startRound],
   );
 
   const handleReplay = useCallback(() => {
@@ -211,32 +198,6 @@ export function SoundDetective() {
     const ctx = getCtx();
     playNote(ctx, answer.freq, 1.2);
   }, [phase, answer, getCtx]);
-
-  const handleReset = useCallback(() => {
-    setStreak(0);
-    setPhase("idle");
-  }, []);
-
-  /* ── Win screen ── */
-  if (phase === "idle" && streak >= STREAK_WIN) {
-    return (
-      <div className="flex flex-col items-center gap-6 py-12 px-6 text-center">
-        <div className="text-6xl animate-bounce">🏆</div>
-        <p className="text-2xl font-bold text-[#1a1a2e]">Amazing!</p>
-        <p className="text-[#8a7e70] text-base">
-          {streak} in a row! Your ears are incredible.
-        </p>
-        <p className="text-sm text-[#8a7e70]">{totalCorrect} total correct</p>
-        <button
-          onClick={() => { setStreak(0); startRound(); }}
-          className="mt-2 px-8 py-3 rounded-2xl text-white font-bold text-lg border-none cursor-pointer active:scale-95 transition-transform"
-          style={{ background: "linear-gradient(135deg, #E8610A, #c44f08)" }}
-        >
-          Play again
-        </button>
-      </div>
-    );
-  }
 
   /* ── Idle / start screen ── */
   if (phase === "idle") {
@@ -254,9 +215,6 @@ export function SoundDetective() {
             Listen to a sound. Then find the shape that matches what you heard.
           </p>
         </div>
-        {totalCorrect > 0 && (
-          <p className="text-xs text-[#8a7e70]">{totalCorrect} found so far</p>
-        )}
         <button
           onClick={startRound}
           className="px-10 py-4 rounded-3xl text-white font-bold text-lg border-none cursor-pointer active:scale-95 transition-transform shadow-lg"
@@ -333,13 +291,6 @@ export function SoundDetective() {
           })}
         </div>
 
-        {/* Streak badge */}
-        {streak > 0 && (
-          <div className="flex items-center gap-1.5 text-sm text-[#E8610A] font-bold">
-            <span>🔥</span> {streak} in a row
-          </div>
-        )}
-
         <style>{`
           @keyframes shake {
             0%,100% { transform: translateX(0); }
@@ -363,9 +314,6 @@ export function SoundDetective() {
           </p>
           <p className="text-sm text-[#8a7e70]">The note {answer.note}</p>
         </div>
-        {streak > 0 && (
-          <p className="text-sm text-[#E8610A] font-bold">🔥 {streak} in a row!</p>
-        )}
       </div>
     );
   }

@@ -20,16 +20,12 @@ function pickRound() {
 
 export default function ShapeMatch() {
   const [round, setRound] = useState(pickRound);
-  const [score, setScore] = useState(0);
-  const [total, setTotal] = useState(0);
   const [celebration, setCelebration] = useState(false);
   const [wrongId, setWrongId] = useState<string | null>(null);
 
   const handlePick = useCallback((shape: typeof SHAPES[number]) => {
     if (celebration) return;
-    setTotal((t) => t + 1);
     if (shape.name === round.target.name) {
-      setScore((s) => s + 1);
       setCelebration(true);
       setTimeout(() => {
         setCelebration(false);
@@ -45,10 +41,6 @@ export default function ShapeMatch() {
     <div className="text-center p-6 font-sans">
       <h2 className="text-[28px] mb-2">{"\u{1F537}"} Shape Match</h2>
       <p className="text-gray-500 mb-4">Find the shape that matches the outline!</p>
-
-      <div className="text-sm mb-4 text-gray-400">
-        Score: <strong className="text-green-600">{score}</strong> / {total}
-      </div>
 
       {celebration && <div className="text-5xl mb-3">{"\u{1F389}"} Great match! {"\u{1F389}"}</div>}
 
