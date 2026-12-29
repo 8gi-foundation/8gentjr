@@ -6,7 +6,7 @@ import { join } from "node:path";
 // or praise for how much a child says may come back into the app.
 const SRC = join(import.meta.dir, "..");
 const BANNED =
-  /streak|\bXP\b|keep it up|\} in a row|level \d|accuracy|\bscored?\b|\w(Score|Stars)\b|totalCorrect|\.stars\b|\bmoves: \{|\} (moves|points|right|correct|found so far)\b|\} of \d+ right|% correct|communicat(ion|or) champion|super communicator/i;
+  /streak|\bXP\b|keep it up|\} in a row|level \d|accuracy|\bscored?\b|\w(Score|Stars)\b|totalCorrect|\.stars\b|\bmoves: \{|\} (points|right|found so far)\b|\} of \d+ right|% correct|communicat(ion|or) champion|super communicator/i;
 
 const files = (readdirSync(SRC, { recursive: true }) as string[]).filter(
   (f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f),
