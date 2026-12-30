@@ -296,8 +296,8 @@ export function ParentalGate({ children }: { children: ReactNode }) {
           />
           <span className="text-sm text-[var(--brand-text-soft)] leading-relaxed">
             I am the parent or legal guardian of this child and I am authorised
-            to set up this communication tool for them. Everything
-            stays on this device, and I can delete it at any time in My Stuff.
+            to set up this communication tool for them. What I
+            enter stays on this device, and I can delete it at any time in My Stuff.
           </span>
         </label>
 
