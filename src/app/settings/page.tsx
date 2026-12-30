@@ -303,7 +303,7 @@ export default function SettingsPage() {
         {/* ── Privacy ── */}
         <Section title="Privacy" icon={<IconShield />}>
           <p className="text-sm mb-3" style={{ color: 'var(--warm-text-secondary, #5C544A)' }}>
-            Everything stays on this device. Delete all of it here.
+            What you enter stays on this device. Delete all of it here.
           </p>
           <Link
             href="/settings/privacy"
