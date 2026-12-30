@@ -10,7 +10,15 @@ const nextConfig = {
     ]);
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // The page the app opens with after "Delete everything": the browser drops cookies of the earlier sign-in too.
+      {
+        source: '/',
+        has: [{ type: 'query', key: 'deleted' }],
+        headers: [{ key: 'Clear-Site-Data', value: '"cookies"' }],
+      },
+    ];
   },
   images: {
     remotePatterns: [

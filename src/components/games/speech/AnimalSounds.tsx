@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { localUtterance } from '@/lib/tts';
+import { sayOnDevice } from '@/lib/tts';
 
 const animals = [
   { name: "Dog", sound: "Woof woof!", emoji: "\u{1F415}", color: "#E8A87C" },
@@ -75,7 +75,7 @@ export default function AnimalSounds() {
             &ldquo;{animal.sound}&rdquo;
           </div>
           <br />
-          <button onClick={() => { try { const u = localUtterance(`The ${animal.name} says ${animal.sound}`); if (u) speechSynthesis.speak(u); } catch {} }}
+          <button onClick={() => void sayOnDevice(`The ${animal.name} says ${animal.sound}`)}
             className="px-6 py-2.5 rounded-[14px] border-none text-white font-bold text-base cursor-pointer mr-2" style={{ background: animal.color }}>
             Hear It
           </button>

@@ -27,7 +27,7 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { FITZGERALD_COLORS, type WordCategory } from '@/lib/fitzgerald-key';
 import { logWord } from '@/lib/session-logger';
-import { speak as localSpeak, preloadAudio } from '@/lib/tts';
+import { speak as localSpeak, preloadAudio, stopSpeaking } from '@/lib/tts';
 import { improveSentence } from '@/lib/sentence-engine';
 import { SharedSentenceBar } from '@/components/SharedSentenceBar';
 import { SuggestedRow } from '@/components/SuggestedRow';
@@ -391,7 +391,7 @@ export function SupercoreGrid({ onSpeak }: SupercoreGridProps) {
 
   const handleClear = useCallback(() => {
     clear();
-    if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+    stopSpeaking();
   }, [clear]);
 
   const handleIntroTap = useCallback((label: string, arasaacId?: number) => {

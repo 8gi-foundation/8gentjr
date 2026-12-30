@@ -102,7 +102,7 @@ export function InstallPrompt() {
             <p className="text-[#8a7e70] text-xs mt-0.5 leading-snug">
               {platform === "ios"
                 ? "Adds 8gent Jr to your Home Screen - opens full screen, no browser bar."
-                : "Opens full screen, no browser bar - works offline. This is the app."}
+                : "Opens full screen, no browser bar. This is the app."}
             </p>
           </div>
           <button

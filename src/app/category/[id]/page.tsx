@@ -12,7 +12,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useState, useCallback, useMemo } from "react";
 import { AAC_CATEGORIES, getPhrasesByCategory } from "@/lib/vocabulary";
-import { speak } from "@/lib/tts";
+import { speak, stopSpeaking } from "@/lib/tts";
 import { SharedSentenceBar } from "@/components/SharedSentenceBar";
 import { useSentence } from "@/hooks/useSentence";
 
@@ -49,7 +49,7 @@ export default function CategoryDetailPage() {
 
   const handleClear = useCallback(() => {
     clear();
-    if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+    stopSpeaking();
   }, [clear]);
 
   if (!category) {

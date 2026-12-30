@@ -59,7 +59,7 @@ const VIDEOS: VideoCard[] = [
       "Enter your child's name and choose a voice that feels right.",
       'The app remembers everything. No account or login needed.',
       'Tap "More" in the dock, then "My Stuff" to change settings any time.',
-      'Everything is stored on the device. No data leaves without your permission.',
+      'What you enter is stored on this device only. The card pictures come from ARASAAC, a picture library.',
     ],
   },
   {
@@ -75,7 +75,7 @@ const VIDEOS: VideoCard[] = [
       'Press F11 (or the fullscreen button) for the best classroom view.',
       'The app works without an account. Just open and go.',
       'Tap the symbols with your finger or a stylus, same as a tablet.',
-      'To reset between students, tap "More" then "My Stuff" and clear the session.',
+      'To reset between students, tap "More", "My Stuff", "Privacy", then "Delete everything".',
     ],
   },
 ];

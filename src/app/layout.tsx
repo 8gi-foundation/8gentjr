@@ -22,22 +22,21 @@ export const metadata: Metadata = {
     template: '%s | 8gent Jr',
   },
   description:
-    'Personalised AI OS for neurodivergent children. AAC communication, AI-generated symbols, personalized voice. Free forever. No gatekeeping.',
+    'Personalised AI OS for neurodivergent children. AAC communication, picture symbols, voices from your own device. Free forever. No gatekeeping.',
   keywords: [
     'AAC app for kids',
     'neurodivergent children AI',
     'augmentative communication app',
     'free AAC app',
-    'AI symbols for kids',
+    'picture symbols for kids',
     'autism communication app',
     '8gent Jr',
-    'personalized voice AI',
   ],
   alternates: { canonical: 'https://8gentjr.com' },
   openGraph: {
     title: '8gent Jr - A Voice for Every Kid. Free Forever.',
     description:
-      'Personalised AI OS for neurodivergent children. AAC communication, AI-generated symbols, personalized voice. No gatekeeping.',
+      'Personalised AI OS for neurodivergent children. AAC communication, picture symbols, voices from your own device. No gatekeeping.',
     url: 'https://8gentjr.com',
     siteName: '8gent Jr',
     type: 'website',
@@ -48,7 +47,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: '8gent Jr - A Voice for Every Kid. Free Forever.',
     description:
-      'AAC communication, AI symbols, personalized voice for neurodivergent children. Free forever.',
+      'AAC communication, picture symbols and spoken words for neurodivergent children. Free forever.',
     creator: '@8gentapp',
     images: ['/og.png'],
   },
@@ -83,7 +82,7 @@ const jsonLd = {
       operatingSystem: "iOS, Android, Web",
       url: "https://8gentjr.com",
       description:
-        "Personalised AI operating system for neurodivergent children. AAC communication, AI-generated symbols, personalized voice. Free forever.",
+        "Personalised AI operating system for neurodivergent children. AAC communication, picture symbols, voices from your own device. Free forever.",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       audience: { "@type": "EducationalAudience", educationalRole: "student" },
     },

@@ -561,7 +561,7 @@ function InstallSection({ accent }: { accent: string }) {
   return (
     <div>
       <p className="text-sm mb-3" style={{ color: 'var(--warm-text-secondary, #5C544A)' }}>
-        Install 8gent Jr as an app - opens full screen, no browser bar, works offline.
+        Install 8gent Jr as an app - opens full screen, no browser bar.
         This is the app; there is no separate download.
       </p>
       <button

@@ -32,7 +32,7 @@ export default function PrivacySettingsPage() {
 
       <div className="flex-1 overflow-y-auto p-4 pb-28 space-y-5 max-w-xl w-full self-center">
         <p className="text-sm" style={{ color: 'var(--brand-text-soft, #5C544A)' }}>
-          Everything 8gent Jr knows about your family lies on this device and nowhere else. More about it on the{' '}
+          What you enter in 8gent Jr is kept on this device and is not sent to us. More about it on the{' '}
           <Link href="/privacy" className="underline">privacy page</Link>.
         </p>
         <PrivacyActions />

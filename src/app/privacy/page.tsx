@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Privacy',
-  description: '8gent Jr keeps everything on your device. No account, no sign-in, no tracking.',
+  description: '8gent Jr keeps what you enter on your device. No account, no sign-in, no tracking.',
 };
 
 const MAIL = 'privacy@8gi.org';
@@ -24,23 +24,29 @@ export default function PrivacyPage() {
         Back to 8gent Jr
       </Link>
       <h1 className="text-3xl font-bold mb-2" style={{ fontFamily: 'var(--font-display)' }}>
-        Everything stays on your device
+        What you enter stays on your device
       </h1>
       <p className="text-sm text-[var(--brand-text-muted)] mb-8">Last changed: 30 December 2026</p>
 
       <div className="space-y-8 text-base leading-relaxed text-[var(--brand-text-soft)]">
-        <Part title="What we get from you: nothing">
+        <Part title="What you enter is not sent to us">
           <p>
-            There is no account and no sign-in. We do not ask for a name or an email address. What your
-            child taps, types, draws, says or plays is not sent to us or to anybody else.
+            There is no account and no sign-in. What your child taps, types, draws, says or plays is not sent to us.
+            One thing does go out: the pictures on the word cards are loaded from ARASAAC, a picture library in Spain.
+            Its server can tell which picture is loaded, and so which word it stands for, and it sees your internet
+            address.
           </p>
         </Part>
 
         <Part title="What the app keeps on your device">
           <p>
-            Your settings, the birth year you enter, your own cards, photos and phrases, the companion&apos;s name
-            and a history of tapped words. They lie in this browser on this device. We cannot see them and we have no
-            copy. If you change to another device, they do not come with you.
+            Your settings, the name you may enter, who uses the app and the birth year. Your own cards, photos and
+            phrases, and the companion&apos;s name. The sentence being built, recent picture searches, a history of
+            tapped words, and the gardens and lesson steps you saved.
+          </p>
+          <p>
+            All of it lies in this browser on this device. We cannot see it and we have no copy. If you change to
+            another device, it does not come with you.
           </p>
         </Part>
 
@@ -50,7 +56,7 @@ export default function PrivacyPage() {
             <Link href="/settings/privacy" className="text-[var(--brand-accent)] underline">
               Privacy in My Stuff
             </Link>{' '}
-            and press &ldquo;Delete everything&rdquo;. It is gone at once.
+            and press &ldquo;Delete everything&rdquo;. All of it is deleted and the app opens again as on the first day.
           </p>
         </Part>
 
@@ -63,17 +69,16 @@ export default function PrivacyPage() {
 
         <Part title="What happens when a page loads">
           <p>
-            Like every website, the computer that sends you our pages sees your internet address for a moment and
-            keeps a short technical log. We run no analytics, no advertising and no tracking. The pictures on the
-            word cards come from ARASAAC, a free picture library in Spain, so its server sees your internet address
-            and which pictures are loaded.
+            Our pages are sent to you by Vercel, a hosting company. Like every website, it keeps a log with your internet
+            address, the time and the page that was opened, for up to 30 days. We run no analytics, no advertising and
+            no tracking.
           </p>
         </Part>
 
         <Part title="If you gave us something earlier">
           <p>
-            Until 30 December 2026 a parent could enter an email address, create an account or send feedback. Write
-            to{' '}
+            Until 30 December 2026 a parent could enter an email address, create an account or send feedback. Words
+            entered for songs, for the parent chat and for spoken voices could be sent to services we used for that. Write to{' '}
             <a href={`mailto:${MAIL}`} className="text-[var(--brand-accent)] underline">
               {MAIL}
             </a>{' '}
@@ -83,7 +88,8 @@ export default function PrivacyPage() {
 
         <Part title="Who we are">
           <p>
-            8gent Jr is made by 8GI in Dublin, Ireland. Questions:{' '}
+            8gent Jr is made by Infinite General Intelligence Limited (8GI), Venture Hub, 136 Capel Street, Dublin,
+            D01 T2C9, Ireland, company number 830324. Questions:{' '}
             <a href={`mailto:${MAIL}`} className="text-[var(--brand-accent)] underline">
               {MAIL}
             </a>
