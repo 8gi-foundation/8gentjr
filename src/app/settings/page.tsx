@@ -7,7 +7,6 @@ import { useApp, type AppSettings } from '@/context/AppContext';
 import { VOICES, VOICE_SAMPLE_TEXT, resolveVoice } from '@/lib/voices';
 import { speak } from '@/lib/tts';
 import { GLP_STAGES, getStage } from '@/lib/glp/stages';
-import SmartSuggestionsToggle from '@/components/SmartSuggestionsToggle';
 import { estimateStage, type StageEstimate } from '@/lib/stage-estimator';
 import {
   initPwaInstall,
@@ -262,11 +261,6 @@ export default function SettingsPage() {
           </div>
         </Section>
 
-        {/* ── Smart Suggestions (on-device AI) ── */}
-        <Section title="Smart Suggestions" icon={<IconSpark />}>
-          <SmartSuggestionsToggle accent={accent} />
-        </Section>
-
         {/* ── Your Words row (GLP T2.5 personal vocab promotion) ── */}
         <Section title="Your Words row" icon={<IconStar />}>
           <p className="text-sm mb-3" style={{ color: 'var(--warm-text-secondary, #5C544A)' }}>
@@ -306,17 +300,17 @@ export default function SettingsPage() {
           <InstallSection accent={accent} />
         </Section>
 
-        {/* ── Privacy & Consent ── */}
-        <Section title="Privacy & Consent" icon={<IconShield />}>
+        {/* ── Privacy ── */}
+        <Section title="Privacy" icon={<IconShield />}>
           <p className="text-sm mb-3" style={{ color: 'var(--warm-text-secondary, #5C544A)' }}>
-            Withdraw consent or delete everything. One tap, no friction.
+            What you enter stays on this device. Delete all of it here.
           </p>
           <Link
             href="/settings/privacy"
             className="inline-flex items-center justify-center w-full py-3 rounded-xl border-2 font-semibold text-base active:scale-[0.98]"
             style={{ borderColor: accent, color: accent, backgroundColor: 'white' }}
           >
-            Open Privacy &amp; Consent
+            Open Privacy
           </Link>
         </Section>
 
@@ -567,7 +561,7 @@ function InstallSection({ accent }: { accent: string }) {
   return (
     <div>
       <p className="text-sm mb-3" style={{ color: 'var(--warm-text-secondary, #5C544A)' }}>
-        Install 8gent Jr as an app - opens full screen, no browser bar, works offline.
+        Install 8gent Jr as an app - opens full screen, no browser bar.
         This is the app; there is no separate download.
       </p>
       <button
@@ -782,15 +776,6 @@ function IconShield() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6l8-4z" />
-    </svg>
-  );
-}
-
-function IconSpark() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17l-1.9-5.1L4.5 10l5.6-1.4z" />
-      <path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" />
     </svg>
   );
 }

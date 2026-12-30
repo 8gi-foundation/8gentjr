@@ -5,10 +5,7 @@ import { useRouter } from 'next/navigation';
 import { PrivacyActions } from '@/components/PrivacyActions';
 
 /**
- * Settings > Privacy & Consent
- *
- * Parent-facing surface for GDPR Art 7(3) withdraw + Art 17 erasure.
- * DPIA ref: 8gi-governance/docs/legal/2026-04-21-8gentjr-dpia-interim.md
+ * Settings > Privacy: everything lies on this device, and a parent can delete it here.
  */
 export default function PrivacySettingsPage() {
   const router = useRouter();
@@ -28,17 +25,15 @@ export default function PrivacySettingsPage() {
           Back
         </button>
         <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white font-bold text-xl">
-          Privacy &amp; Consent
+          Privacy
         </span>
         <div className="w-14" />
       </header>
 
       <div className="flex-1 overflow-y-auto p-4 pb-28 space-y-5 max-w-xl w-full self-center">
         <p className="text-sm" style={{ color: 'var(--brand-text-soft, #5C544A)' }}>
-          You can withdraw consent at any time, or delete everything now. Both
-          actions take effect immediately. We also send you an email so there is
-          a paper trail. Full details are in the{' '}
-          <Link href="/privacy" className="underline">Privacy Policy</Link>.
+          What you enter in 8gent Jr is kept on this device and is not sent to us. More about it on the{' '}
+          <Link href="/privacy" className="underline">privacy page</Link>.
         </p>
         <PrivacyActions />
       </div>

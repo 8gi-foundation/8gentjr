@@ -391,10 +391,11 @@ export default function GuidesEducatorPage() {
               is built so that not collecting is the default state.
             </li>
             <li>
-              <strong>What about TTS?</strong> Text spoken aloud is
-              sent to a speech engine to produce audio, then cached
-              on-device for instant replay. No transcript of the
-              child&apos;s session events is uploaded.
+              <strong>What about TTS?</strong> Text is spoken by the
+              voices already on the device and is not sent anywhere
+              for that. The card pictures are loaded from ARASAAC, a
+              picture library, so its server can tell which picture
+              is shown.
             </li>
           </ul>
           <p>
@@ -511,9 +512,9 @@ export default function GuidesEducatorPage() {
               /help
             </Link>{' '}
             or send a note via{' '}
-            <Link href="/feedback" className="text-emerald-700 underline">
-              /feedback
-            </Link>
+            <a href="mailto:privacy@8gi.org" className="text-emerald-700 underline">
+              privacy@8gi.org
+            </a>
             .
           </p>
         </footer>

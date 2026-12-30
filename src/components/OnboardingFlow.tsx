@@ -308,7 +308,7 @@ function StepProfile({
           />
           <span className="text-sm leading-relaxed" style={{ color: 'var(--brand-text-soft)' }}>
             I am this child&apos;s parent or guardian. I consent to setting up this communication tool for them.
-            All data stays on this device.
+            What you enter stays on this device.
           </span>
         </label>
       </div>

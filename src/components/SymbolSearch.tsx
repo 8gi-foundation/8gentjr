@@ -87,7 +87,7 @@ export default function SymbolSearch() {
           type="text"
           value={query}
           onChange={handleChange}
-          placeholder="Search 46,000+ symbols... e.g. happy, food, school"
+          placeholder="Search symbols, e.g. happy, eat, school"
           autoFocus
           className="w-full px-4 py-3.5 text-lg border-2 border-gray-300 rounded-xl outline-none font-[inherit] focus:border-[#E8610A] transition-colors"
         />
@@ -115,7 +115,7 @@ export default function SymbolSearch() {
       {loading && (
         <div className="text-center py-12">
           <div className="w-10 h-10 border-4 border-gray-200 border-t-indigo-500 rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-gray-400 text-sm">Searching ARASAAC...</p>
+          <p className="text-gray-400 text-sm">Searching...</p>
         </div>
       )}
 

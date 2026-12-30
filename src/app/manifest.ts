@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "8gent Jr - A Voice for Every Kid",
     short_name: "8gent Jr",
     description:
-      "Personalised AI OS for neurodivergent children. AAC communication, AI-generated symbols, personalized voice.",
+      "Personalised AI OS for neurodivergent children. AAC communication, picture symbols, voices from your own device.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

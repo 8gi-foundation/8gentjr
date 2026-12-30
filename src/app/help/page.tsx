@@ -12,7 +12,6 @@ interface VideoCard {
   description: string;
   audience: 'child' | 'parent' | 'teacher';
   audienceLabel: string;
-  youtubeId: string | null; // null = coming soon
   steps: string[];
   durationLabel: string;
 }
@@ -24,7 +23,6 @@ const VIDEOS: VideoCard[] = [
     description: 'Tap a symbol, build a sentence, and hear it spoken aloud.',
     audience: 'child',
     audienceLabel: 'For everyone',
-    youtubeId: null,
     durationLabel: '~60 sec',
     steps: [
       'Open the app and tap "Talk" at the bottom.',
@@ -40,7 +38,6 @@ const VIDEOS: VideoCard[] = [
     description: 'Browse by category to find exactly the right symbol.',
     audience: 'child',
     audienceLabel: 'For everyone',
-    youtubeId: null,
     durationLabel: '~60 sec',
     steps: [
       'From the Talk screen, tap "Browse" to see all categories.',
@@ -56,14 +53,13 @@ const VIDEOS: VideoCard[] = [
     description: "Personalise the voice, name, and experience in under 2 minutes.",
     audience: 'parent',
     audienceLabel: 'For parents & carers',
-    youtubeId: null,
     durationLabel: '~90 sec',
     steps: [
       'Open the app and complete the short onboarding. It takes 2 minutes.',
       "Enter your child's name and choose a voice that feels right.",
       'The app remembers everything. No account or login needed.',
       'Tap "More" in the dock, then "My Stuff" to change settings any time.',
-      'Everything is stored on the device. No data leaves without your permission.',
+      'What you enter is stored on this device only. The card pictures come from ARASAAC, a picture library.',
     ],
   },
   {
@@ -72,7 +68,6 @@ const VIDEOS: VideoCard[] = [
     description: 'Get it working on an interactive board in under 5 minutes.',
     audience: 'teacher',
     audienceLabel: 'For teachers',
-    youtubeId: null,
     durationLabel: '~90 sec',
     steps: [
       'Open a browser on the board and go to 8gentjr.com.',
@@ -80,7 +75,7 @@ const VIDEOS: VideoCard[] = [
       'Press F11 (or the fullscreen button) for the best classroom view.',
       'The app works without an account. Just open and go.',
       'Tap the symbols with your finger or a stylus, same as a tablet.',
-      'To reset between students, tap "More" then "My Stuff" and clear the session.',
+      'To reset between students, tap "More", "My Stuff", "Privacy", then "Delete everything".',
     ],
   },
 ];
@@ -103,9 +98,8 @@ function AudienceBadge({ audience, label }: { audience: VideoCard['audience']; l
   );
 }
 
-function VideoEmbed({ youtubeId, title }: { youtubeId: string | null; title: string }) {
-  if (!youtubeId) {
-    return (
+function VideoEmbed() {
+  return (
       <div className="relative w-full aspect-video rounded-2xl bg-[#F5F0EA] flex flex-col items-center justify-center gap-2 border-2 border-dashed border-[#D4C9BC]">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B0A090" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10" />
@@ -113,19 +107,6 @@ function VideoEmbed({ youtubeId, title }: { youtubeId: string | null; title: str
         </svg>
         <span className="text-sm text-[#9A8A7A] font-medium">Video coming soon</span>
       </div>
-    );
-  }
-
-  return (
-    <div className="relative w-full aspect-video rounded-2xl overflow-hidden">
-      <iframe
-        className="absolute inset-0 w-full h-full"
-        src={`https://www.youtube.com/embed/${youtubeId}?rel=0&modestbranding=1`}
-        title={title}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-      />
-    </div>
   );
 }
 
@@ -184,7 +165,7 @@ export default function HelpPage() {
           >
             {/* Video embed */}
             <div className="p-4 pb-0">
-              <VideoEmbed youtubeId={video.youtubeId} title={video.title} />
+              <VideoEmbed />
             </div>
 
             {/* Info */}
@@ -225,7 +206,7 @@ export default function HelpPage() {
         >
           <strong>For schools:</strong> If 8gentjr.com is blocked by your network, ask your IT admin to whitelist{' '}
           <code className="bg-white/60 px-1 rounded text-xs">8gentjr.com</code>. It&apos;s a free educational tool for
-          neurodivergent children, and most content filters approve it immediately.
+          neurodivergent children.
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { sayOnDevice } from '@/lib/tts';
 
 const words = [
   { word: "Ball", emoji: "\u{1F3C0}", syllables: "ball" },
@@ -28,16 +29,7 @@ export default function WordRepeat() {
   const done = index >= TOTAL;
 
   const speak = (text: string) => {
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = 0.7;
-      u.pitch = 1.1;
-      setSpeaking(true);
-      u.onend = () => setSpeaking(false);
-      u.onerror = () => setSpeaking(false);
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    } catch { setSpeaking(false); }
+    void sayOnDevice(text, { rate: 0.7, pitch: 1.1, onStart: () => setSpeaking(true) }).then(() => setSpeaking(false));
   };
 
   const saidIt = () => {

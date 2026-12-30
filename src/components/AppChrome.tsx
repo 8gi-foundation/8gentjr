@@ -13,22 +13,18 @@ import Dock from './Dock';
 import { LockScreenGate } from './LockScreenGate';
 import { InstallPrompt } from './InstallPrompt';
 import { ParentalGate } from './ParentalGate';
-import { AuthBadge } from './AuthBadge';
 
-const CHROMELESS_ROUTES = ['/onboarding', '/parent-email-verification'];
-const UNGATED_ROUTES = ['/privacy', '/terms', '/help', '/feedback', '/sign-in', '/sign-up', '/consent', '/guides'];
-const ADULT_AUTH_SURFACES = ['/privacy', '/terms', '/help', '/feedback', '/settings'];
+const CHROMELESS_ROUTES = ['/onboarding'];
+const UNGATED_ROUTES = ['/privacy', '/help', '/guides'];
 
 export function AppChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isChromeless = CHROMELESS_ROUTES.some((r) => pathname?.startsWith(r));
   const isUngated = UNGATED_ROUTES.some((r) => pathname?.startsWith(r));
-  const showAuthBadge = ADULT_AUTH_SURFACES.some((r) => pathname?.startsWith(r));
 
   if (isUngated) {
     return (
       <>
-        {showAuthBadge && <AuthBadge />}
         <main>{children}</main>
       </>
     );
@@ -45,7 +41,6 @@ export function AppChrome({ children }: { children: ReactNode }) {
   return (
     <ParentalGate>
       <LockScreenGate>
-        {showAuthBadge && <AuthBadge />}
         <main className="pb-safe-dock">
           {children}
           {/* In the flow, after the page, above the dock's reserved space -

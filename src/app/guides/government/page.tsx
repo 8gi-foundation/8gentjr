@@ -546,12 +546,12 @@ export default function GuidesGovernmentPage() {
               </span>
               <span>
                 Reach the team via{' '}
-                <Link
-                  href="/feedback"
+                <a
+                  href="mailto:privacy@8gi.org"
                   className="text-emerald-700 underline font-semibold"
                 >
-                  /feedback
-                </Link>{' '}
+                  privacy@8gi.org
+                </a>{' '}
                 with the words{' '}
                 <em>procurement panel</em> in the subject. A
                 written brief, a tailored Q&amp;A, or a panel
@@ -568,13 +568,13 @@ export default function GuidesGovernmentPage() {
             >
               Open the live application
             </Link>
-            <Link
-              href="/feedback"
+            <a
+              href="mailto:privacy@8gi.org"
               className="inline-flex items-center justify-center rounded-xl border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-lg px-6 py-4 transition-colors"
               aria-label="Contact the team about a procurement panel briefing"
             >
               Request a panel briefing
-            </Link>
+            </a>
           </div>
         </GuideSection>
 

@@ -72,7 +72,7 @@ export default function SuggestionsPage() {
             Smart Suggestions
           </div>
           <div className="text-xs text-[var(--warm-text-muted)]">
-            AI-recommended cards based on context
+            Cards that fit the words used and the language stage
           </div>
         </div>
       </div>

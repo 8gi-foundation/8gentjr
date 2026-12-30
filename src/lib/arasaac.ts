@@ -1,73 +1,61 @@
-// ---------------------------------------------------------------------------
-// ARASAAC API client — search 46K+ pictographic symbols
-// https://arasaac.org/developers/api
-// ---------------------------------------------------------------------------
+/**
+ * Symbol search inside the words that ship with the app.
+ *
+ * What a family searches for stays on the device: nothing typed here is sent anywhere.
+ * Symbols: ARASAAC (https://arasaac.org), CC BY-NC-SA.
+ */
+import { ALL_CORE_WORDS, getAllPhrases } from './vocabulary';
 
 export interface ArasaacSymbol {
-  /** Pictogram numeric ID */
   _id: number;
-  /** Keyword entries with meaning and type info */
-  keywords: Array<{
-    keyword: string;
-    type: number;
-    meaning?: string;
-    plural?: string;
-  }>;
-  /** Whether the symbol depicts violence */
-  violence: boolean;
-  /** Whether the symbol has sexual content */
-  sex: boolean;
-  /** Schema version */
-  schpiVersion?: number;
-  /** Categories the symbol belongs to */
-  categories?: string[];
-  /** Tags for additional classification */
-  tags?: string[];
+  keywords: Array<{ keyword: string }>;
 }
 
-const BASE_URL = "https://api.arasaac.org/v1";
-const STATIC_URL = "https://static.arasaac.org/pictograms";
+const idFrom = (url: string): number | null => {
+  const m = /\/(\d+)_\d+\.png$/.exec(url);
+  return m ? Number(m[1]) : null;
+};
 
-// ---------------------------------------------------------------------------
-// In-memory cache to avoid redundant API calls within a session
-// ---------------------------------------------------------------------------
-const cache = new Map<string, { data: ArasaacSymbol[]; ts: number }>();
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+let symbols: ArasaacSymbol[] | null = null;
 
-/**
- * Search ARASAAC pictograms by keyword (English).
- * Results are cached in memory for 5 minutes.
- */
-export async function search(keyword: string): Promise<ArasaacSymbol[]> {
-  const key = keyword.trim().toLowerCase();
-  if (!key) return [];
+function allSymbols(): ArasaacSymbol[] {
+  if (symbols) return symbols;
+  const byId = new Map<number, Set<string>>();
+  const add = (id: number | null | undefined, word: string) => {
+    if (!id) return;
+    byId.set(id, (byId.get(id) ?? new Set()).add(word));
+  };
+  for (const w of ALL_CORE_WORDS) add(w.arasaacId, w.text);
+  for (const p of getAllPhrases()) add(idFrom(p.imageUrl), p.text);
+  symbols = [...byId].map(([_id, words]) => ({ _id, keywords: [...words].map((keyword) => ({ keyword })) }));
+  return symbols;
+}
 
-  const cached = cache.get(key);
-  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
-    return cached.data;
-  }
-
-  const url = `${BASE_URL}/pictograms/en/search/${encodeURIComponent(key)}`;
-  const res = await fetch(url);
-
-  if (!res.ok) {
-    // ARASAAC returns 404 when no results match
-    if (res.status === 404) {
-      cache.set(key, { data: [], ts: Date.now() });
-      return [];
+/** Whole word first, then the start of a word, then anywhere inside. */
+export function findSymbols(query: string): ArasaacSymbol[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const rank = (s: ArasaacSymbol): number => {
+    let best = 3;
+    for (const { keyword } of s.keywords) {
+      const k = keyword.toLowerCase();
+      if (k === q) return 0;
+      if (k.split(/\s+/).some((w) => w.startsWith(q))) best = Math.min(best, 1);
+      else if (k.includes(q)) best = Math.min(best, 2);
     }
-    throw new Error(`ARASAAC API error: ${res.status} ${res.statusText}`);
-  }
-
-  const data: ArasaacSymbol[] = await res.json();
-  cache.set(key, { data, ts: Date.now() });
-  return data;
+    return best;
+  };
+  return allSymbols()
+    .map((s) => ({ s, r: rank(s) }))
+    .filter(({ r }) => r < 3)
+    .sort((a, b) => a.r - b.r)
+    .map(({ s }) => s);
 }
 
-/**
- * Build the static image URL for a pictogram by ID.
- * Returns the 2500px PNG variant.
- */
+export async function search(keyword: string): Promise<ArasaacSymbol[]> {
+  return findSymbols(keyword);
+}
+
 export function getImageUrl(id: number): string {
-  return `${STATIC_URL}/${id}/${id}_2500.png`;
+  return `https://static.arasaac.org/pictograms/${id}/${id}_500.png`;
 }

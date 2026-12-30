@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import type { SocialStory } from "@/lib/social-stories";
+import { sayOnDevice } from '@/lib/tts';
 
 /* ── StoryViewer ────────────────────────────────────────────
    Displays one story step at a time, like a picture book.
@@ -27,16 +28,7 @@ export default function StoryViewer({
   );
 
   const readAloud = useCallback(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(current.text);
-    utterance.rate = 0.8;
-    utterance.pitch = 1.1;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    window.speechSynthesis.speak(utterance);
+    void sayOnDevice(current.text, { rate: 0.8, pitch: 1.1, onStart: () => setSpeaking(true) }).then(() => setSpeaking(false));
   }, [current.text]);
 
   return (

@@ -2,19 +2,14 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useRef, useCallback, useEffect, Suspense } from 'react';
+import { findSymbols, getImageUrl, type ArasaacSymbol } from '@/lib/arasaac';
 
 /**
  * Add Card — ARASAAC search + create card flow.
- * Simplified v1: ARASAAC symbol search + upload, no camera.
- * No Convex dependency — saves to localStorage for now.
+ * Symbols come from the words in the app, photos from this device. Saved on this device only.
  */
 
 const PRIMARY = '#E8610A';
-
-interface ArasaacSymbol {
-  _id: number;
-  keywords: { keyword: string }[];
-}
 
 interface SavedCard {
   id: string;
@@ -35,37 +30,15 @@ function AddPageContent() {
   const [arasaacId, setArasaacId] = useState<number | null>(null);
   const [arasaacSearch, setArasaacSearch] = useState('');
   const [arasaacResults, setArasaacResults] = useState<ArasaacSymbol[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
   const [showArasaacSearch, setShowArasaacSearch] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // ARASAAC search
-  const searchArasaac = useCallback(async (query: string) => {
-    if (!query.trim()) { setArasaacResults([]); return; }
-    setIsSearching(true);
-    try {
-      const res = await fetch(`https://api.arasaac.org/api/pictograms/en/search/${encodeURIComponent(query)}`);
-      if (res.ok) {
-        const data = await res.json();
-        setArasaacResults(data.slice(0, 20));
-      } else {
-        setArasaacResults([]);
-      }
-    } catch {
-      setArasaacResults([]);
-    }
-    setIsSearching(false);
-  }, []);
-
-  // Debounced search
+  // Symbols that ship with the app; nothing typed here leaves the device
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (arasaacSearch) searchArasaac(arasaacSearch);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [arasaacSearch, searchArasaac]);
+    setArasaacResults(findSymbols(arasaacSearch).slice(0, 20));
+  }, [arasaacSearch]);
 
   // File upload
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,7 +56,7 @@ function AddPageContent() {
 
   // Select ARASAAC symbol
   const selectSymbol = (symbolId: number) => {
-    setImageUrl(`https://static.arasaac.org/pictograms/${symbolId}/${symbolId}_500.png`);
+    setImageUrl(getImageUrl(symbolId));
     setArasaacId(symbolId);
     setShowArasaacSearch(false);
   };
@@ -214,9 +187,7 @@ function AddPageContent() {
                 />
               </div>
 
-              {isSearching && <div className="text-center py-4 text-gray-500">Searching...</div>}
-
-              {!isSearching && arasaacResults.length > 0 && (
+              {arasaacResults.length > 0 && (
                 <div className="mt-3 grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
                   {arasaacResults.map((symbol) => (
                     <button
@@ -226,7 +197,7 @@ function AddPageContent() {
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={`https://static.arasaac.org/pictograms/${symbol._id}/${symbol._id}_300.png`}
+                        src={getImageUrl(symbol._id)}
                         alt={symbol.keywords[0]?.keyword || 'Symbol'}
                         className="w-full h-full object-contain p-1"
                       />
@@ -235,9 +206,9 @@ function AddPageContent() {
                 </div>
               )}
 
-              {!isSearching && arasaacSearch && arasaacResults.length === 0 && (
+              {arasaacSearch && arasaacResults.length === 0 && (
                 <div className="text-center py-4 text-gray-500 text-sm">
-                  No symbols found. Try a different search term.
+                  No symbol for that word in the app. Try another word, or use a photo from this device.
                 </div>
               )}
 

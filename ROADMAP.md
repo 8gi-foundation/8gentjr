@@ -8,8 +8,6 @@ _Living roadmap. Generated 2026-06-14 from repo state. Edit freely — the glass
 - [x] **Truthful onboarding copy** — AAC speech, autocomplete, and sentence cleanup are local/browser-first with no hosted speech or cloud LLM fallback.
 
 ## Next
-- [ ] **Wire consent to the real VPC engine** — default path skips the email-plus flow; route onboarding through `/api/consent/initiate` and gate egress on `parentEmailConfirmed`.
-- [ ] **Durable VPC scheduling** — the 24h second email uses in-process `setTimeout`, which Vercel kills; move to Vercel Cron or a queue.
 - [ ] **Keyboard and switch-access taps** — `TapCard` fires only on pointer-up, so switch hardware and screen readers cannot select a word; add click and Enter/Space.
 - [ ] **Social preview images** — `public/og.png` and `public/logo.png` are referenced but missing; add them or a dynamic OG image.
 
@@ -26,5 +24,4 @@ _Living roadmap. Generated 2026-06-14 from repo state. Edit freely — the glass
 - **Educator and government guides** — `/guides/educator` IEP walkthrough and `/guides/government` public-sector brief.
 - **EU AI Act guard** — CI blocks emotion and affect-detection imports.
 - **GLP adaptive AAC layer** — Blend engine, on-device stage estimator, predictive next-word strip, and personal vocab promotion.
-- **Email-plus VPC consent flow** — COPPA child-account flow with age gate, HMAC tokens, and an immutable audit log.
-- **On-device smart suggestions** — SmolLM2-135M plus a rules engine for local autocomplete.
+- **On-device smart suggestions** - a rules engine on the device for the next word.
