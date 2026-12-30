@@ -1,17 +1,18 @@
 'use client';
 
 /**
- * VoiceCardCreator - parent voice-to-AAC-card builder.
+ * VoiceCardCreator - a parent types a word, the card appears.
  *
- * Parent taps mic → speaks → card materialises in front of their eyes.
- * Sequence: idle → listening → processing → preview → saved
+ * Browser speech recognition is not used: it works on somebody else's server.
+ * Sequence: idle → preview → saved. Nothing leaves the device.
  *
  * Soft, careful, magical - deterministic output, animated reveal.
  */
 
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { FITZGERALD_COLORS, type WordCategory } from '@/lib/fitzgerald-key';
-import { describeCard, preloadModel } from '@/lib/browser-llm/client';
+import { findSymbols, getImageUrl } from '@/lib/arasaac';
+import { cardFromText } from '@/lib/card-from-text';
 import { speak } from '@/lib/tts';
 import { useApp } from '@/context/AppContext';
 
@@ -19,27 +20,11 @@ const VALID_CATEGORIES: WordCategory[] = [
   'pronoun', 'verb', 'noun', 'adjective', 'preposition', 'social', 'question', 'determiner', 'adverb',
 ];
 
-async function findArasaacPictogram(searchTerm: string): Promise<{ id: number; imageUrl: string } | null> {
-  try {
-    const res = await fetch(
-      `https://api.arasaac.org/v1/pictograms/en/search/${encodeURIComponent(searchTerm)}`,
-      { headers: { Accept: 'application/json' } },
-    );
-    if (!res.ok) return null;
-    const results = (await res.json()) as Array<{ _id: number }>;
-    if (!results || results.length === 0) return null;
-    const id = results[0]._id;
-    return { id, imageUrl: `https://static.arasaac.org/pictograms/${id}/${id}_500.png` };
-  } catch {
-    return null;
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
-type Phase = 'idle' | 'listening' | 'processing' | 'preview' | 'saved' | 'error';
+type Phase = 'idle' | 'preview' | 'saved';
 
 interface GeneratedCard {
   label: string;
@@ -73,64 +58,6 @@ function saveToLocalStorage(card: GeneratedCard) {
     stored.unshift({ ...card, id: `custom-${Date.now()}`, createdAt: Date.now() });
     localStorage.setItem('8gentjr_custom_cards', JSON.stringify(stored.slice(0, 100)));
   } catch { /* noop - localStorage not available */ }
-}
-
-// ---------------------------------------------------------------------------
-// Listening Ring - pulsing red circle during speech recognition
-// ---------------------------------------------------------------------------
-
-function ListeningRing({ transcript }: { transcript: string }) {
-  return (
-    <div className="flex flex-col items-center gap-6">
-      <div className="relative flex items-center justify-center">
-        {/* Outer pulse rings */}
-        <div className="absolute w-32 h-32 rounded-full bg-red-500/20 animate-ping" style={{ animationDuration: '1.5s' }} />
-        <div className="absolute w-24 h-24 rounded-full bg-red-500/30 animate-ping" style={{ animationDuration: '1.5s', animationDelay: '0.3s' }} />
-        {/* Core mic circle */}
-        <div className="relative w-20 h-20 rounded-full bg-red-500 shadow-[0_0_32px_8px_rgba(239,68,68,0.4)] flex items-center justify-center">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="white" className="drop-shadow">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round"/>
-            <line x1="12" y1="19" x2="12" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-            <line x1="8" y1="23" x2="16" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-          </svg>
-        </div>
-      </div>
-
-      <div className="text-center">
-        <p className="text-white/50 text-sm font-medium tracking-widest uppercase mb-2">Listening</p>
-        <p className="text-white text-lg font-semibold min-h-[28px] transition-all duration-200 max-w-[260px] text-center leading-snug">
-          {transcript || <span className="text-white/30">Say a word or phrase...</span>}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Processing Skeleton - card shape building itself
-// ---------------------------------------------------------------------------
-
-function ProcessingSkeleton() {
-  return (
-    <div className="flex flex-col items-center gap-6">
-      {/* Card skeleton */}
-      <div className="w-44 h-52 rounded-3xl bg-white/8 border border-white/15 overflow-hidden relative flex flex-col items-center justify-end pb-4">
-        {/* Shimmer sweep */}
-        <div className="absolute inset-0 overflow-hidden rounded-3xl">
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
-        </div>
-        {/* Image placeholder */}
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 w-24 h-24 rounded-2xl bg-white/10 animate-pulse" />
-        {/* Label placeholder */}
-        <div className="w-24 h-4 rounded-full bg-white/15 animate-pulse" />
-      </div>
-
-      <p className="text-white/50 text-sm font-medium tracking-widest uppercase animate-pulse">
-        Creating card...
-      </p>
-    </div>
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -269,30 +196,6 @@ function SavedConfirmation({ card }: { card: GeneratedCard }) {
 }
 
 // ---------------------------------------------------------------------------
-// Error state
-// ---------------------------------------------------------------------------
-
-function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div className="flex flex-col items-center gap-5 text-center">
-      <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center">
-        <span className="text-2xl">🎤</span>
-      </div>
-      <div>
-        <p className="text-white font-semibold">{message}</p>
-        <p className="text-white/40 text-sm mt-1">Voice recognition needs microphone permission</p>
-      </div>
-      <button
-        onClick={onRetry}
-        className="px-6 py-3 rounded-2xl bg-white/10 text-white font-semibold border border-white/20 hover:bg-white/20 active:scale-95 transition-all"
-      >
-        Try again
-      </button>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Main component
 // ---------------------------------------------------------------------------
 
@@ -302,118 +205,36 @@ export function VoiceCardCreator({ onSaved, showTrigger = true }: VoiceCardCreat
   const [phase, setPhase] = useState<Phase>('idle');
   const [transcript, setTranscript] = useState('');
   const [card, setCard] = useState<GeneratedCard | null>(null);
-  const [errorMsg, setErrorMsg] = useState('');
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recognitionRef = useRef<any>(null);
-
-  // Clean up recognition on unmount
-  useEffect(() => {
-    return () => { recognitionRef.current?.abort(); };
-  }, []);
 
   const closeOverlay = useCallback(() => {
-    recognitionRef.current?.abort();
     setOpen(false);
     // Reset phase after fade-out
     setTimeout(() => {
       setPhase('idle');
       setTranscript('');
       setCard(null);
-      setErrorMsg('');
     }, 400);
   }, []);
 
-  const generateCard = useCallback(async (text: string) => {
-    setPhase('processing');
-    try {
-      const extracted = await describeCard(text);
-      if (!extracted) throw new Error('empty label');
-
-      const category: WordCategory = VALID_CATEGORIES.includes(extracted.category as WordCategory)
-        ? (extracted.category as WordCategory)
-        : 'noun';
-
-      const searchTerm = extracted.label.split(' ')[0].toLowerCase();
-      const pictogram =
-        (await findArasaacPictogram(searchTerm)) ??
-        (await findArasaacPictogram(extracted.label.toLowerCase()));
-
-      const generated: GeneratedCard = {
-        label: extracted.label,
-        category,
-        arasaacId: pictogram?.id ?? null,
-        imageUrl: pictogram?.imageUrl ?? null,
-        transcript: text,
-        // T2.6 - parent voice-captured = gestalt, always.
-        isGestalt: true,
-      };
-      setCard(generated);
-      setPhase('preview');
-      speak({ text: extracted.label, voiceId: settings.selectedVoiceId ?? undefined, rate: settings.ttsRate }).catch(() => { /* playback is best-effort */ });
-    } catch {
-      setErrorMsg("Couldn't create the card. Try again.");
-      setPhase('error');
-    }
-  }, []);
-
-  const startListening = useCallback(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const w = typeof window !== 'undefined' ? (window as any) : null;
-    const SR = w?.SpeechRecognition ?? w?.webkitSpeechRecognition ?? null;
-
-    if (!SR) {
-      setErrorMsg("Voice recognition isn't supported on this browser.");
-      setPhase('error');
-      return;
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const recognition: any = new SR();
-    recognition.lang = 'en-GB';
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    recognition.onresult = (e: any) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const t = Array.from(e.results as any[]).map((r: any) => r[0].transcript).join('');
-      setTranscript(t);
-
-      if (e.results[e.results.length - 1].isFinal) {
-        recognition.stop();
-        generateCard(t);
-      }
-    };
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    recognition.onerror = (e: any) => {
-      if (e.error === 'no-speech') {
-        setErrorMsg("I didn't catch that. Tap to try again.");
-      } else if (e.error === 'not-allowed') {
-        setErrorMsg('Microphone permission denied. Please allow access.');
-      } else {
-        setErrorMsg("Couldn't hear you. Try again.");
-      }
-      setPhase('error');
-    };
-
-    recognition.onend = () => {
-      // If still listening (no result) → transition to processing with current transcript
-      setPhase((current) => {
-        if (current === 'listening' && transcript) {
-          generateCard(transcript);
-          return 'processing';
-        }
-        return current;
-      });
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
-    setTranscript('');
-    setPhase('listening');
-  }, [generateCard, transcript]);
+  const makeCard = useCallback(() => {
+    const found = cardFromText(transcript);
+    if (!found) return;
+    const category = VALID_CATEGORIES.includes(found.category as WordCategory)
+      ? (found.category as WordCategory)
+      : 'noun';
+    const symbol = findSymbols(found.label)[0] ?? findSymbols(found.label.split(' ')[0])[0];
+    setCard({
+      label: found.label,
+      category,
+      arasaacId: symbol?._id ?? null,
+      imageUrl: symbol ? getImageUrl(symbol._id) : null,
+      transcript,
+      // T2.6 - a parent's own words are a gestalt, always.
+      isGestalt: true,
+    });
+    setPhase('preview');
+    speak({ text: found.label, voiceId: settings.selectedVoiceId ?? undefined, rate: settings.ttsRate }).catch(() => { /* playback is best-effort */ });
+  }, [transcript, settings.selectedVoiceId, settings.ttsRate]);
 
   const handleSave = useCallback(() => {
     if (!card) return;
@@ -426,11 +247,7 @@ export function VoiceCardCreator({ onSaved, showTrigger = true }: VoiceCardCreat
   const handleOpen = useCallback(() => {
     setOpen(true);
     setPhase('idle');
-    // Warm the 135M label-extraction model while the user speaks. Fire-and-forget.
-    preloadModel().catch(() => { /* download may fail, generateCard surfaces that */ });
-    // Auto-start listening immediately
-    requestAnimationFrame(() => startListening());
-  }, [startListening]);
+  }, []);
 
   return (
     <>
@@ -439,14 +256,12 @@ export function VoiceCardCreator({ onSaved, showTrigger = true }: VoiceCardCreat
         <button
           onClick={handleOpen}
           className="fixed bottom-28 left-4 z-30 w-12 h-12 rounded-full bg-gray-800/80 backdrop-blur-md border border-white/10 text-white/60 hover:text-white hover:bg-gray-700/90 hover:border-white/20 active:scale-90 transition-all shadow-lg flex items-center justify-center"
-          aria-label="Create a new word card by voice"
-          title="Create card by voice"
+          aria-label="Create a new word card"
+          title="Create a card"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" y1="19" x2="12" y2="23"/>
-            <line x1="8" y1="23" x2="16" y2="23"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
         </button>
       )}
@@ -478,9 +293,7 @@ export function VoiceCardCreator({ onSaved, showTrigger = true }: VoiceCardCreat
           <div className="absolute top-6 left-0 right-0 flex justify-center">
             <div className="text-center">
               <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">
-                {phase === 'listening' ? 'Parent voice mode' :
-                 phase === 'processing' ? 'Building your card' :
-                 phase === 'preview' ? 'Here\'s your card' :
+                {phase === 'preview' ? 'Here\'s your card' :
                  phase === 'saved' ? 'Word added' :
                  'Create a word card'}
               </p>
@@ -490,42 +303,39 @@ export function VoiceCardCreator({ onSaved, showTrigger = true }: VoiceCardCreat
           {/* Content */}
           <div className="flex flex-col items-center px-8 w-full max-w-sm">
             {phase === 'idle' && (
-              <div className="flex flex-col items-center gap-6">
+              <form
+                className="flex flex-col items-center gap-5 w-full"
+                onSubmit={(e) => { e.preventDefault(); makeCard(); }}
+              >
+                <label htmlFor="new-card-word" className="text-white text-lg font-semibold">
+                  What should the card say?
+                </label>
+                <input
+                  id="new-card-word"
+                  autoFocus
+                  autoComplete="off"
+                  value={transcript}
+                  onChange={(e) => setTranscript(e.target.value)}
+                  placeholder="Swimming"
+                  className="w-full px-4 py-4 rounded-2xl bg-white text-[#1a1a2e] text-lg font-semibold outline-none focus:ring-4 focus:ring-[#E8610A]"
+                />
                 <button
-                  onClick={startListening}
-                  className="w-20 h-20 rounded-full bg-red-500 hover:bg-red-400 shadow-[0_0_32px_8px_rgba(239,68,68,0.35)] flex items-center justify-center active:scale-90 transition-all"
+                  type="submit"
+                  disabled={!transcript.trim()}
+                  className="w-full min-h-[52px] rounded-2xl bg-[#E8610A] text-white font-bold text-lg active:scale-95 transition-all disabled:opacity-40"
                 >
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
-                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round"/>
-                    <line x1="12" y1="19" x2="12" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-                    <line x1="8" y1="23" x2="16" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-                  </svg>
+                  Make the card
                 </button>
-                <p className="text-white/50 text-sm text-center leading-relaxed max-w-[240px]">
-                  Say something like:<br/>
-                  <span className="text-white/80 italic">&ldquo;make a card for swimming&rdquo;</span><br/>
-                  <span className="text-white/80 italic">&ldquo;add dinosaur&rdquo;</span>
-                </p>
-              </div>
+              </form>
             )}
-
-            {phase === 'listening' && <ListeningRing transcript={transcript} />}
-            {phase === 'processing' && <ProcessingSkeleton />}
             {phase === 'preview' && card && (
               <CardPreview
                 card={card}
                 onSave={handleSave}
-                onRetry={() => { setCard(null); startListening(); }}
+                onRetry={() => { setCard(null); setPhase('idle'); }}
               />
             )}
             {phase === 'saved' && card && <SavedConfirmation card={card} />}
-            {phase === 'error' && (
-              <ErrorState
-                message={errorMsg}
-                onRetry={() => { setErrorMsg(''); startListening(); }}
-              />
-            )}
           </div>
         </div>
       )}

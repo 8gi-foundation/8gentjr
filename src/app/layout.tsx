@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Fraunces } from 'next/font/google';
-import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import { Providers } from './providers';
 import { AppChrome } from '../components/AppChrome';
@@ -90,7 +89,7 @@ const jsonLd = {
     },
     {
       "@type": "Organization",
-      name: "8GI Foundation",
+      name: "8GI",
       url: "https://8gi.org",
       logo: "https://8gentjr.com/logo.png",
       sameAs: [
@@ -108,7 +107,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
       <html lang="en" className={`${inter.variable} ${fraunces.variable}`} data-theme="light">
         <head>
           <script
@@ -122,6 +120,5 @@ export default function RootLayout({
           </Providers>
         </body>
       </html>
-    </ClerkProvider>
   );
 }

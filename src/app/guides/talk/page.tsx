@@ -304,12 +304,9 @@ export default function GuidesTalkPage() {
         {/* 8. Voice Card Creator */}
         <GuideSection num={8} title="Need a card we don't have?" id="voice-cards">
           <p>
-            For words and names unique to your family, the{' '}
-            <Link href="/voice-cards" className="text-emerald-700 underline font-semibold">
-              Voice Card Creator
-            </Link>{' '}
-            lets you record a card in your own voice. Microphone permission
-            stays on-device - we cover that flow on its own page.
+            For words and names unique to your family, tap the plus button
+            on the Talk page and type the word. The card is saved on this
+            device only.
           </p>
         </GuideSection>
 

@@ -15,7 +15,7 @@ npm run lint:banned-imports   # blocks banned imports (see below)
 npm test             # bun test
 ```
 
-Most environment keys are optional for local development; the app falls back gracefully. `VPC_TOKEN_SECRET` is required when you exercise the parental consent flow. See the Development section of the README.
+No environment keys are needed.
 
 ## Contribution rules
 
@@ -26,7 +26,7 @@ Most environment keys are optional for local development; the app falls back gra
 
 ## Product rules
 
-- Child privacy comes first. Features for users under 13 go through the parental consent flow in `src/lib/consent/`.
+- Child privacy comes first. Nothing a family does leaves their device: no request, no account, no server route that takes data. `src/lib/on-the-device.test.ts` checks this.
 - No emotion or affect detection libraries. The `lint:banned-imports` check enforces this.
 - Core functionality stays free. No paywalls on the communication tools.
 - Accessibility is the primary design constraint. Symbols and AAC board positions stay stable so children can build motor memory.

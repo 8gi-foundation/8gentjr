@@ -16,7 +16,6 @@ import {
   ageFromBirthYear,
   buildAccountRecord,
   isUnder13,
-  nextRouteForAccount,
   validateAccountInput,
 } from './account';
 
@@ -39,15 +38,6 @@ test('isUnder13 is true only for ages strictly below 13', () => {
   assert.equal(isUnder13(2013, NOW), false);
   assert.equal(isUnder13(2014, NOW), true);
   assert.equal(isUnder13(1990, NOW), false);
-});
-
-test('nextRouteForAccount routes child path to the VPC placeholder', () => {
-  assert.equal(
-    nextRouteForAccount('child_under_13'),
-    '/parent-email-verification',
-  );
-  assert.equal(nextRouteForAccount('self_13_plus'), '/onboarding');
-  assert.equal(nextRouteForAccount('carer_13_plus'), '/onboarding');
 });
 
 test('validateAccountInput: child path requires under-13 + guardian confirmation', () => {
@@ -133,7 +123,6 @@ test('buildAccountRecord: child path forks correctly', () => {
   assert.equal(record.birthYear, 2020);
   assert.equal(record.isChild, true);
   assert.equal(record.guardianConfirmed, true);
-  assert.equal(record.parentEmailConfirmed, false);
   assert.equal(record.carerRelationship, undefined);
   assert.equal(record.gatedAt, NOW.toISOString());
 });
@@ -165,30 +154,3 @@ test('buildAccountRecord: carer 13+ path retains relationship', () => {
   assert.equal(record.guardianConfirmed, true);
 });
 
-test('routing: child path goes to VPC placeholder, others to onboarding', () => {
-  const childRecord = buildAccountRecord({
-    accountType: 'child_under_13',
-    birthYear: 2020,
-    guardianConfirmed: true,
-    now: NOW,
-  });
-  const selfRecord = buildAccountRecord({
-    accountType: 'self_13_plus',
-    birthYear: 1995,
-    guardianConfirmed: false,
-    now: NOW,
-  });
-  const carerRecord = buildAccountRecord({
-    accountType: 'carer_13_plus',
-    birthYear: 2000,
-    guardianConfirmed: false,
-    carerRelationship: 'teacher',
-    now: NOW,
-  });
-  assert.equal(
-    nextRouteForAccount(childRecord.accountType),
-    '/parent-email-verification',
-  );
-  assert.equal(nextRouteForAccount(selfRecord.accountType), '/onboarding');
-  assert.equal(nextRouteForAccount(carerRecord.accountType), '/onboarding');
-});

@@ -177,30 +177,12 @@ function IconPlus({ color }: { color: string }) {
   );
 }
 
-function IconParentChat({ color }: { color: string }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17 8h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2v4l-4-4H9a2 2 0 0 1-2-2v-1" />
-      <path d="M15 4H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2v4l4-4h4a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
-    </svg>
-  );
-}
-
 function IconQuestion({ color }: { color: string }) {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="10" />
       <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
       <line x1="12" y1="17" x2="12.01" y2="17" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function IconMegaphone({ color }: { color: string }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z" />
-      <path d="M16 8a5 5 0 0 1 0 8" />
     </svg>
   );
 }
@@ -224,10 +206,8 @@ const MORE_ITEMS: MoreItem[] = [
   { id: 'math', label: 'Math', icon: IconWave, href: '/math' },
   { id: 'intuition', label: 'Intuition', icon: IconBrain, href: '/intuition' },
   { id: 'vsd', label: 'Scenes', icon: IconImage, href: '/vsd' },
-  { id: 'parent-chat', label: 'Parent Chat', icon: IconParentChat, href: '/parent-chat' },
   { id: 'add', label: 'Add Card', icon: IconPlus, href: '/add' },
   { id: 'help', label: 'Help', icon: IconQuestion, href: '/help' },
-  { id: 'feedback', label: 'Send Feedback', icon: IconMegaphone, href: '/feedback' },
   { id: 'settings', label: 'My Stuff', icon: IconSettings, href: '/settings' },
 ];
 

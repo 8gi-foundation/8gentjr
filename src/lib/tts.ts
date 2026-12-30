@@ -1,8 +1,8 @@
 /**
  * 8gent Jr - local text-to-speech for web.
  *
- * The web app uses the browser/device SpeechSynthesis engine only. There is no
- * hosted TTS proxy and no third-party voice provider in this runtime path.
+ * Only voices that live on the device are used. Some browsers also offer online voices;
+ * those are never chosen (localService).
  */
 
 export interface TTSOptions {
@@ -66,13 +66,13 @@ function speakBrowser(
       return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = localUtterance(text, opts.voiceId);
+    if (!utterance) {
+      resolve('none');
+      return;
+    }
     utterance.rate = Math.max(0.5, Math.min(2, opts.rate));
     utterance.volume = Math.max(0, Math.min(1, opts.volume));
-    utterance.lang = localVoiceLang(opts.voiceId);
-
-    const voice = findLocalVoice(opts.voiceId, utterance.lang);
-    if (voice) utterance.voice = voice;
 
     currentUtterance = utterance;
 
@@ -89,6 +89,18 @@ function speakBrowser(
   });
 }
 
+/** An utterance spoken by the device itself, or null when this browser has only online voices. */
+export function localUtterance(text: string, voiceId?: string): SpeechSynthesisUtterance | null {
+  if (typeof window === 'undefined' || !window.speechSynthesis) return null;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = localVoiceLang(voiceId);
+  const voices = window.speechSynthesis.getVoices();
+  const voice = pickLocalVoice(voices, voiceId, utterance.lang);
+  if (voice) utterance.voice = voice;
+  else if (voices.length > 0) return null;
+  return utterance;
+}
+
 function localVoiceLang(voiceId?: string): string {
   switch (voiceId) {
     case 'system-us':
@@ -101,8 +113,12 @@ function localVoiceLang(voiceId?: string): string {
   }
 }
 
-function findLocalVoice(voiceId: string | undefined, lang: string): SpeechSynthesisVoice | null {
-  const voices = window.speechSynthesis.getVoices();
+export function pickLocalVoice<V extends Pick<SpeechSynthesisVoice, 'lang' | 'voiceURI' | 'localService'>>(
+  all: readonly V[],
+  voiceId: string | undefined,
+  lang: string,
+): V | null {
+  const voices = all.filter((v) => v.localService);
   if (voices.length === 0) return null;
 
   if (voiceId && voiceId.startsWith('voice:')) {

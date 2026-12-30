@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import type { SocialStory } from "@/lib/social-stories";
+import { localUtterance } from '@/lib/tts';
 
 /* ── StoryViewer ────────────────────────────────────────────
    Displays one story step at a time, like a picture book.
@@ -30,7 +31,8 @@ export default function StoryViewer({
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(current.text);
+    const utterance = localUtterance(current.text);
+    if (!utterance) return;
     utterance.rate = 0.8;
     utterance.pitch = 1.1;
     utterance.onstart = () => setSpeaking(true);

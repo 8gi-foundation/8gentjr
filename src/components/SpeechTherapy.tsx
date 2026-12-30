@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useCallback, useMemo } from "react";
+import { localUtterance } from '@/lib/tts';
 
 /* ──────────────────────────────────────────────
    Phoneme Data — 20 phonemes: 5 vowels, 10 consonants, 5 blends
@@ -121,7 +122,8 @@ export default function SpeechTherapy() {
   const speak = useCallback((text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = localUtterance(text);
+    if (!utterance) return;
     utterance.rate = 0.7;
     window.speechSynthesis.speak(utterance);
   }, []);

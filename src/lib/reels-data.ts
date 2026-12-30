@@ -1,11 +1,11 @@
 /**
  * SchoolTube Reels Data
  *
- * Game and video content catalog for the SchoolTube reels feed.
+ * Game catalog for the SchoolTube reels feed.
  * Ported from NickOS and adapted for 8gent Jr.
  */
 
-export type ReelType = "video" | "game";
+export type ReelType = "game";
 
 export type ReelTopic =
   | "numbers"
@@ -28,7 +28,6 @@ export interface Reel {
   thumbnail: string;
   duration?: string;
   topics: ReelTopic[];
-  videoUrl?: string;
   gameType?: string;
 }
 
@@ -37,86 +36,6 @@ export interface Reel {
 // =============================================================================
 
 export const REELS_DATA: Reel[] = [
-  // VIDEOS - Numbers
-  {
-    id: 1,
-    type: "video",
-    title: "Learn Numbers with Colorful Balls",
-    thumbnail: "/placeholder.svg?height=300&width=200&text=Numbers",
-    duration: "21:40",
-    topics: ["numbers", "colors"],
-    videoUrl: "https://www.youtube.com/watch?v=jJ1oH59faX4",
-  },
-  {
-    id: 5,
-    type: "video",
-    title: "Counting 1 to 10 with Colorful Objects",
-    thumbnail: "/placeholder.svg?height=300&width=200&text=Counting",
-    duration: "8:32",
-    topics: ["numbers"],
-    videoUrl: "https://www.youtube.com/watch?v=IIiet2JJVcA",
-  },
-
-  // VIDEOS - Letters/ABC
-  {
-    id: 2,
-    type: "video",
-    title: "ABC Song with Dancing Letters",
-    thumbnail: "/placeholder.svg?height=300&width=200&text=ABC",
-    duration: "3:45",
-    topics: ["letters"],
-    videoUrl: "https://www.youtube.com/watch?v=Kp0bTDOnkzgrQ",
-  },
-  {
-    id: 6,
-    type: "video",
-    title: "Alphabet Dance Party",
-    thumbnail: "/placeholder.svg?height=300&width=200&text=Alphabet",
-    duration: "4:20",
-    topics: ["letters", "movement"],
-    videoUrl: "https://www.youtube.com/watch?v=c3m0-6K1bY0",
-  },
-
-  // VIDEOS - Colors
-  {
-    id: 3,
-    type: "video",
-    title: "Colors of the Rainbow",
-    thumbnail: "/placeholder.svg?height=300&width=200&text=Colors",
-    duration: "5:20",
-    topics: ["colors"],
-    videoUrl: "https://www.youtube.com/watch?v=PN0u1hqfZXw",
-  },
-  {
-    id: 7,
-    type: "video",
-    title: "Rainbow Song - Learn All Colors",
-    thumbnail: "/placeholder.svg?height=300&width=200&text=Rainbow",
-    duration: "3:15",
-    topics: ["colors", "music"],
-    videoUrl: "https://www.youtube.com/watch?v=wW1iKYKhLyY",
-  },
-
-  // VIDEOS - Shapes
-  {
-    id: 4,
-    type: "video",
-    title: "Shapes All Around Us",
-    thumbnail: "/placeholder.svg?height=300&width=200&text=Shapes",
-    duration: "8:15",
-    topics: ["shapes"],
-    videoUrl: "https://www.youtube.com/watch?v=jlzX8jt0Now",
-  },
-  {
-    id: 9,
-    type: "video",
-    title: "Squares, Circles & Triangles Song",
-    thumbnail: "/placeholder.svg?height=300&width=200&text=ShapeSong",
-    duration: "3:50",
-    topics: ["shapes", "music"],
-    videoUrl: "https://www.youtube.com/watch?v=BwFmDGOAS6s",
-  },
-
   // COUNTING & NUMBERS GAMES
   {
     id: 10,

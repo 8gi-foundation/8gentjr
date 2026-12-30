@@ -3,9 +3,7 @@
  *
  * Three paths per issue #116:
  *   child_under_13: parent/guardian setting up for a child under 13.
- *                   Requires guardian confirmation + routes to the
- *                   email-plus Verifiable Parental Consent flow
- *                   (see src/lib/consent/).
+ *                   Requires guardian confirmation on the device.
  *   self_13_plus:   a person 13+ using it for themselves.
  *   carer_13_plus:  a person 13+ setting up for someone else who is 13+
  *                   (therapist, teacher, family carer).
@@ -32,8 +30,6 @@ export interface AccountRecord {
   gatedAt: string;
   /** Parent/guardian confirmation for the child path. */
   guardianConfirmed: boolean;
-  /** VPC flow completion (set once both consent emails are confirmed). */
-  parentEmailConfirmed: boolean;
 }
 
 /** Minimum plausible birth year for an under-13 user today. */
@@ -59,17 +55,6 @@ export function isUnder13(
   const age = ageFromBirthYear(birthYear, now);
   if (age === null) return false;
   return age < 13;
-}
-
-/**
- * Resolve the next route for a given account type.
- *   child_under_13 -> /parent-email-verification (VPC flow)
- *   self_13_plus   -> /onboarding
- *   carer_13_plus  -> /onboarding
- */
-export function nextRouteForAccount(type: AccountType): string {
-  if (type === 'child_under_13') return '/parent-email-verification';
-  return '/onboarding';
 }
 
 /**
@@ -131,6 +116,5 @@ export function buildAccountRecord(input: {
     gatedAt: now.toISOString(),
     guardianConfirmed:
       input.accountType === 'child_under_13' ? input.guardianConfirmed : true,
-    parentEmailConfirmed: false,
   };
 }

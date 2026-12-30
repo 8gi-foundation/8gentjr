@@ -13,6 +13,7 @@
 
 import React, { useState, useCallback } from 'react';
 import PaginatedGrid, { AACCardData } from '@/components/PaginatedGrid';
+import { localUtterance } from '@/lib/tts';
 
 // =============================================================================
 // Sample cards — covers core AAC vocabulary
@@ -52,7 +53,8 @@ const DEMO_CARDS: AACCardData[] = [
 function speak(text: string) {
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
+  const utterance = localUtterance(text);
+  if (!utterance) return;
   utterance.rate = 0.9;
   utterance.pitch = 1.1;
   window.speechSynthesis.speak(utterance);

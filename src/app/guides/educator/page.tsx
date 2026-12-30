@@ -511,9 +511,9 @@ export default function GuidesEducatorPage() {
               /help
             </Link>{' '}
             or send a note via{' '}
-            <Link href="/feedback" className="text-emerald-700 underline">
-              /feedback
-            </Link>
+            <a href="mailto:privacy@8gi.org" className="text-emerald-700 underline">
+              privacy@8gi.org
+            </a>
             .
           </p>
         </footer>

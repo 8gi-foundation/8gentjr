@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * ParentalGate - DPIA age gate before account creation (issue #116).
+ * ParentalGate - who uses the app, asked once before the first start (issue #116).
  *
  * Three paths:
  *   child_under_13: parent/guardian path. Collects birth year +
  *                   legal-guardian confirmation, then routes into the
- *                   email-plus Verifiable Parental Consent flow.
- *   self_13_plus:   the account subject is 13+ and using it for themselves.
- *   carer_13_plus:  the account subject is 13+ and a carer is setting it up.
+ *                   guardian confirmation on this device.
+ *   self_13_plus:   the person is 13+ and using it for themselves.
+ *   carer_13_plus:  the person is 13+ and a carer is setting it up.
  *
  * Persists accountType + birthYear (band only) + isChild to AppContext.
  * This runs BEFORE onboarding / AAC board access.
@@ -25,7 +25,6 @@ import {
   type AccountType,
   ageFromBirthYear,
   buildAccountRecord,
-  nextRouteForAccount,
   validateAccountInput,
 } from "@/lib/account";
 
@@ -86,25 +85,24 @@ export function ParentalGate({ children }: { children: ReactNode }) {
       isChild: record.isChild,
       carerRelationship: record.carerRelationship ?? null,
       guardianConfirmed: record.guardianConfirmed,
-      parentEmailConfirmed: record.parentEmailConfirmed,
       gatedAt: record.gatedAt,
     });
     setStep("done");
-    router.replace(nextRouteForAccount(record.accountType));
+    router.replace('/onboarding');
   }
 
-  // ---- Step 1: who is this account for? --------------------------------
+  // ---- Step 1: who will use the app? ----------------------------------
 
   if (step === "who") {
     return (
       <GateShell>
         <h1 className="text-2xl font-bold text-[var(--brand-text)] mb-2">
-          Who is this account for?
+          Who will use the app?
         </h1>
         <p className="text-sm text-[var(--brand-text-soft)] mb-8">
           We ask so we can give the right experience and follow
-          children&apos;s privacy law. We store a birth year only, never a full
-          date of birth.
+          children&apos;s privacy law. We keep a birth year only, never a full
+          date of birth, and it stays on this device.
         </p>
 
         <div className="space-y-3">
@@ -119,7 +117,7 @@ export function ParentalGate({ children }: { children: ReactNode }) {
           />
           <GateChoiceButton
             label="Myself, 13 or older"
-            sub="I am 13 or older and this account is for me."
+            sub="I am 13 or older and I will use it myself."
             onClick={() => {
               setAccountType("self_13_plus");
               setError("");
@@ -285,9 +283,8 @@ export function ParentalGate({ children }: { children: ReactNode }) {
           Guardian confirmation
         </h1>
         <p className="text-sm text-[var(--brand-text-soft)] mb-6">
-          Because the account subject is under 13, we need a parent or legal
-          guardian to confirm before we go any further. After this, we will
-          ask for a parent email to send a confirmation link.
+          Because the child is under 13, we need a parent or legal
+          guardian to confirm before we go any further.
         </p>
 
         <label className="flex items-start gap-3 cursor-pointer p-3 rounded-xl border border-[var(--brand-border)] hover:bg-[var(--brand-bg-warm)] transition-colors">
@@ -299,10 +296,8 @@ export function ParentalGate({ children }: { children: ReactNode }) {
           />
           <span className="text-sm text-[var(--brand-text-soft)] leading-relaxed">
             I am the parent or legal guardian of this child and I am authorised
-            to set up this communication tool for them. I understand I will be
-            asked to confirm by email before the account is activated, and that
-            I can withdraw consent at any time by contacting{" "}
-            <span className="text-[var(--brand-accent)]">privacy@8gi.org</span>.
+            to set up this communication tool for them. Everything
+            stays on this device, and I can delete it at any time in My Stuff.
           </span>
         </label>
 
@@ -319,7 +314,7 @@ export function ParentalGate({ children }: { children: ReactNode }) {
             >
               Privacy Policy
             </Link>{" "}
-            for what we collect and how we use it. No ads. No tracking. No data
+            for what stays on this device. No ads. No tracking. No data
             sales.
           </p>
         </div>
@@ -360,7 +355,7 @@ export function ParentalGate({ children }: { children: ReactNode }) {
                 : "bg-[var(--brand-border)] text-[var(--brand-text-muted)] cursor-not-allowed"
             }`}
           >
-            Continue to email confirmation
+            Continue
           </button>
         </div>
       </GateShell>
@@ -395,15 +390,7 @@ function GateShell({ children }: { children: ReactNode }) {
               Privacy Policy
             </Link>
             {" | "}
-            <Link href="/terms" className="hover:underline">
-              Terms
-            </Link>
-            {" | "}
-            <Link href="/feedback" className="hover:underline">
-              Feedback
-            </Link>
-            {" | "}
-            <span>8GI Foundation</span>
+            <span>8GI</span>
           </p>
         </div>
       </div>

@@ -4,8 +4,7 @@ Personalised AI OS for neurodivergent children (autism, ADHD). Free forever.
 Built for the child, their parent, and the speech and language therapist working
 with them.
 
-Run it: `npm install`, `cp .env.example .env.local`, `npm run dev`. Every key is
-optional for a first look. Tests run under Bun: `bun test`.
+Run it: `bun install`, `bun run dev`. No keys needed. Tests: `bun test`.
 
 - **Domain:** 8gentjr.com
 - **Parent:** [8GI Foundation](https://8gi.org)
@@ -18,12 +17,11 @@ Not a generic kids' app. A personalised system that learns YOUR child's patterns
 ## Architecture
 
 - Next.js 15.1 / React 19 on Vercel (8gentjr.com)
-- Auth via 8gent.app (Clerk)
-- Local/browser speech for AAC output; optional self-hosted Ollama for parent helpers
+- No account, no sign-in, no server that stores anything: everything a family does stays in the browser on their device
+- Speech uses only the voices that live on the device
 - ARASAAC symbol library (46,000+ CC BY 4.0 pictograms)
 - Web Audio API for music synthesis and sound feedback
 - PWA with offline support
-- Nick's instance at nick.8gentjr.com
 
 ## Neurodiversity & AAC Glossary
 
@@ -206,25 +204,23 @@ step logic lives in `src/lib/guided-learning.ts`, the sonification mapping in
 
 | Feature | Route | Description |
 |---------|-------|-------------|
-| **Parent Chat** | `/parent-chat` | Customise your child's AAC board through local/self-hosted guidance when configured |
 | **Onboarding** | `/onboarding` | Problem-first onboarding flow: learns about your child before configuring the system |
 | **Settings** | `/settings` | App preferences and child profile configuration |
 | **Add Card** | `/add` | Create an AAC card from an ARASAAC symbol search or an upload |
 | **Progress** | `/analytics` | Usage and progress view for the parent |
 | **Help** | `/help` | How to use 8gent Jr |
-| **Send Feedback** | `/feedback` | Feedback form |
-| **Privacy** | `/privacy` | Privacy notice and consent record |
-| **Parental Gate** | (system) | Consent gate protecting all content (localStorage-based) |
+| **Privacy** | `/privacy` | What stays on the device, in plain words |
+| **Parental Gate** | (system) | Asks once who will use the app; the answer stays on the device |
 | **Lock Screen** | (system) | Session-based lock screen to prevent accidental exits |
 
-## Privacy, consent & compliance
+## Privacy
 
-Child-path accounts (under 13) are gated behind COPPA email-plus Verifiable Parental Consent. Signup routes to `/parent-email-verification`, which posts to `/api/consent/initiate` and issues two signed, single-use tokens: step 1 arrives immediately, step 2 ~10 minutes after step-1 confirmation. Child profiles stay inactive until both links are clicked. Withdrawal (Art 7(3)) and full delete (Art 17) are one-tap in Settings > Privacy & Consent, backed by an append-only JSONL audit log.
+Everything a family does stays in the browser on their device. There is no account, no sign-in and no server route that takes data.
+Settings > Privacy deletes all of it with one action (`src/lib/device-data.ts`).
 
-- VPC flow: `src/lib/consent/`
-- Email provider: AgentMail (`privacy@8gentjr.com`). Falls back to a `LogOnlySender` when `AGENTMAIL_API_KEY` is unset.
-- Audit log: JSONL at `VPC_AUDIT_DIR` (default `./data/consent`).
-- DPIA + legal record: `8gi-foundation/8gi-governance`.
+- `security-headers.mjs`: the enforced Content-Security-Policy lets the page talk to nobody else.
+- `src/lib/on-the-device.test.ts`: fails when code sends a request, uses browser speech recognition or adds a server route.
+- Card pictures load from the ARASAAC picture library.
 
 ## Ecosystem
 
@@ -237,9 +233,9 @@ Child-path accounts (under 13) are gated behind COPPA email-plus Verifiable Pare
 ## Development
 
 ```bash
-npm install
-cp .env.example .env.local   # fill in OLLAMA, VPC, AGENTMAIL, and Clerk keys as needed
-npm run dev
+bun install
+bun run dev
 ```
 
-Most keys are optional for local dev - the app gracefully falls back to local AAC suggestions, local browser/device speech, and log-only email sending. `VPC_TOKEN_SECRET` is required whenever you exercise the parental consent flow.
+No keys and no `.env` file are needed. `src/lib/on-the-device.test.ts` fails when code tries to send something out, and the enforced
+Content-Security-Policy in `security-headers.mjs` makes the browser refuse it.

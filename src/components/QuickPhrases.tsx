@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from "react";
-import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { speak } from "@/lib/tts";
 import { useApp } from "@/context/AppContext";
 import {
@@ -26,7 +25,7 @@ interface SavedPhrase {
   order?: number;
 }
 
-type InputMode = "choose" | "text" | "voice" | "fitzgerald";
+type InputMode = "choose" | "text" | "fitzgerald";
 
 /* ── Auto-categorisation ─────────────────────────────────── */
 
@@ -165,11 +164,9 @@ export function QuickPhrases({ currentSentence }: { currentSentence?: string }) 
   // Id of the phrase currently being edited (vs created). null = creating.
   const [editingId,   setEditingId]   = useState<string | null>(null);
   const inputRef                      = useRef<HTMLInputElement>(null);
-  const voice                         = useVoiceInput();
   const longPressTimer                = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => { setPhrases(loadPhrases()); setFolders(loadFolders()); }, []);
-  useEffect(() => { if (voice.transcript) setDraft(voice.transcript); }, [voice.transcript]);
 
   /* ── Sheet open/close ──────────────────────────────────── */
 
@@ -188,10 +185,8 @@ export function QuickPhrases({ currentSentence }: { currentSentence?: string }) 
     setEditingId(null);
     setFolderChoice("");
     setNewFolder("");
-    voice.stop();
-    voice.reset();
     setTimeout(() => setInputMode("choose"), 300);
-  }, [voice]);
+  }, []);
 
   /* ── Save (create OR edit) ─────────────────────────────── */
 
@@ -531,7 +526,7 @@ export function QuickPhrases({ currentSentence }: { currentSentence?: string }) 
       </div>
 
       {/* ── FAB — opens straight to the keyboard (the common path);
-              the sheet's back arrow still reaches voice / word-build. ── */}
+              the sheet's back arrow still reaches word-build. ── */}
       <button
         onClick={() => openSheet("text")}
         className="absolute bottom-6 right-5 w-16 h-16 rounded-full bg-[#E8610A] text-white flex items-center justify-center shadow-[0_4px_20px_rgba(232,97,10,0.45)] active:scale-90 transition-transform z-10"
@@ -578,10 +573,9 @@ export function QuickPhrases({ currentSentence }: { currentSentence?: string }) 
                 </button>
               )}
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 {[
                   { mode: "text"        as InputMode, icon: "⌨",  label: "Type",  sub: "Keyboard" },
-                  { mode: "voice"       as InputMode, icon: "🎤", label: "Voice", sub: "Speak it" },
                   { mode: "fitzgerald"  as InputMode, icon: "🎨", label: "Keys",  sub: "Word bank" },
                 ].map(({ mode, icon, label, sub }) => (
                   <button
@@ -589,9 +583,7 @@ export function QuickPhrases({ currentSentence }: { currentSentence?: string }) 
                     onClick={() => {
                       setInputMode(mode);
                       if (mode === "text")   setTimeout(() => inputRef.current?.focus(), 50);
-                      if (mode === "voice")  voice.start();
                     }}
-                    disabled={mode === "voice" && !voice.isSupported}
                     className="flex flex-col items-center gap-2 py-5 rounded-2xl bg-[#F7F5F2] border border-[#EDE8E2] active:scale-95 transition-transform disabled:opacity-40"
                   >
                     <span className="text-3xl leading-none">{icon}</span>
@@ -605,19 +597,19 @@ export function QuickPhrases({ currentSentence }: { currentSentence?: string }) 
             </>
           )}
 
-          {/* ── Text / Voice / Fitzgerald input ─────────────── */}
+          {/* ── Text / Fitzgerald input ─────────────── */}
           {inputMode !== "choose" && (
             <>
               <div className="flex items-center gap-2 mb-4">
                 <button
-                  onClick={() => { setInputMode("choose"); setDraft(""); voice.stop(); voice.reset(); }}
+                  onClick={() => { setInputMode("choose"); setDraft(""); }}
                   className="w-9 h-9 rounded-full bg-[#F0EDE9] flex items-center justify-center text-[#8a7e70] font-bold active:scale-90 transition-transform"
                   aria-label="Back"
                 >
                   ‹
                 </button>
                 <h2 className="text-[18px] font-semibold text-[#1a1a2e]">
-                  {editingId ? "Edit phrase" : inputMode === "text" ? "Type your phrase" : inputMode === "voice" ? "Speak your phrase" : "Build with words"}
+                  {editingId ? "Edit phrase" : inputMode === "text" ? "Type your phrase" : "Build with words"}
                 </h2>
               </div>
 
@@ -647,20 +639,6 @@ export function QuickPhrases({ currentSentence }: { currentSentence?: string }) 
                   autoCapitalize="sentences"
                   autoComplete="off"
                 />
-              )}
-
-              {/* Voice */}
-              {inputMode === "voice" && (
-                <button
-                  onClick={() => voice.isListening ? voice.stop() : voice.start()}
-                  className={`w-full py-4 mb-3 rounded-2xl font-semibold text-[16px] transition-all ${
-                    voice.isListening
-                      ? "bg-red-500 text-white animate-pulse"
-                      : "bg-[#1a1a2e] text-white"
-                  }`}
-                >
-                  {voice.isListening ? "🔴  Listening  —  tap to stop" : "🎤  Tap to speak"}
-                </button>
               )}
 
               {/* Fitzgerald word bank */}
@@ -741,7 +719,7 @@ export function QuickPhrases({ currentSentence }: { currentSentence?: string }) 
               <div className="flex gap-2">
                 {draft && (
                   <button
-                    onClick={() => { setDraft(""); voice.reset(); }}
+                    onClick={() => { setDraft(""); }}
                     className="px-5 py-3.5 rounded-2xl bg-[#F0EDE9] text-[#6b6460] font-semibold text-[15px] min-h-[52px] active:scale-95 transition-transform"
                   >
                     Clear

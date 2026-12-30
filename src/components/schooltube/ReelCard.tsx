@@ -12,35 +12,6 @@ import type { Reel } from "@/lib/reels-data";
 import { cardStyleForId } from "@/lib/card-gradients";
 import GamePlayer from "./GamePlayer";
 
-/** Embedded video player overlay */
-function VideoPlayer({ url, onClose }: { url: string; onClose: () => void }) {
-  // Convert YouTube watch URLs to embed URLs
-  const embedUrl = url
-    .replace("youtube.com/watch?v=", "youtube.com/embed/")
-    .replace("youtu.be/", "youtube.com/embed/");
-
-  return (
-    <div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center">
-      <button
-        onClick={onClose}
-        className="absolute top-4 right-4 w-12 h-12 rounded-full bg-white/20 text-white text-2xl flex items-center justify-center hover:bg-white/30 z-10"
-        aria-label="Close video"
-      >
-        &#10005;
-      </button>
-      <div className="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden shadow-2xl">
-        <iframe
-          src={embedUrl}
-          className="w-full h-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          title="Video player"
-        />
-      </div>
-    </div>
-  );
-}
-
 function getGameCategory(
   topics: string[]
 ): "sensory" | "speech" | "game" {
@@ -61,7 +32,6 @@ function getCardStyle(reel: Reel): { gradient: string; emoji: string } {
 
 export default function ReelCard({ reel }: { reel: Reel }) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isVideoOpen, setIsVideoOpen] = useState(false);
 
   const category = reel.type === "game" ? getGameCategory(reel.topics) : null;
   const style = category
@@ -69,7 +39,7 @@ export default function ReelCard({ reel }: { reel: Reel }) {
     : CATEGORY_STYLES.game;
 
   const cardStyle = getCardStyle(reel);
-  const isOpen = isPlaying || isVideoOpen;
+  const isOpen = isPlaying;
 
   // Guards against popping the same history entry twice: the dialog's own
   // `close` event also fires while we are unwinding from a popstate.
@@ -89,7 +59,6 @@ export default function ReelCard({ reel }: { reel: Reel }) {
     const onPopState = () => {
       closingRef.current = true;
       setIsPlaying(false);
-      setIsVideoOpen(false);
     };
 
     window.addEventListener("popstate", onPopState);
@@ -103,11 +72,7 @@ export default function ReelCard({ reel }: { reel: Reel }) {
   }, []);
 
   const handleClick = () => {
-    if (reel.type === "video" && reel.videoUrl) {
-      setIsVideoOpen(true);
-    } else {
-      setIsPlaying(true);
-    }
+    setIsPlaying(true);
   };
 
   return (
@@ -131,15 +96,7 @@ export default function ReelCard({ reel }: { reel: Reel }) {
               circle sat permanently on top of the title (#230 I1). */}
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="h-14 w-14 rounded-full bg-white/95 flex items-center justify-center shadow-xl">
-              {reel.type === "video" ? (
-                <svg
-                  className="h-7 w-7 text-cyan-500 ml-1"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              ) : (
+              {(
                 <svg
                   className="h-6 w-6 text-cyan-500"
                   fill="none"
@@ -196,9 +153,6 @@ export default function ReelCard({ reel }: { reel: Reel }) {
         />
       )}
 
-      {isVideoOpen && reel.type === "video" && reel.videoUrl && (
-        <VideoPlayer url={reel.videoUrl} onClose={requestClose} />
-      )}
     </>
   );
 }

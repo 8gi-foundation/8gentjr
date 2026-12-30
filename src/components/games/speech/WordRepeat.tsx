@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { localUtterance } from '@/lib/tts';
 
 const words = [
   { word: "Ball", emoji: "\u{1F3C0}", syllables: "ball" },
@@ -29,7 +30,8 @@ export default function WordRepeat() {
 
   const speak = (text: string) => {
     try {
-      const u = new SpeechSynthesisUtterance(text);
+      const u = localUtterance(text);
+      if (!u) return;
       u.rate = 0.7;
       u.pitch = 1.1;
       setSpeaking(true);

@@ -30,16 +30,7 @@ export interface AppSettings {
   isChild: boolean;
   carerRelationship: string | null;
   guardianConfirmed: boolean;
-  /** Set once both consent emails are confirmed in the VPC flow. */
-  parentEmailConfirmed: boolean;
   gatedAt: string | null;
-  /**
-   * Browser-side AI (SmolLM2) opt-in. Off by default — user must explicitly
-   * enable and accept the one-time download. All inference runs on-device.
-   */
-  smartSuggestionsEnabled: boolean;
-  /** True once the model weights are cached in the browser (Cache API). */
-  smollmDownloaded: boolean;
   /**
    * GLP Tier 2.5 - "Your Words" pinned row at the top of /talk Core.
    * On by default. Hides the row when the child has no qualifying words yet,
@@ -72,10 +63,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   isChild: false,
   carerRelationship: null,
   guardianConfirmed: false,
-  parentEmailConfirmed: false,
   gatedAt: null,
-  smartSuggestionsEnabled: false,
-  smollmDownloaded: false,
   showPersonalVocab: true,
   // Layout preset defaults match the "Big & Simple" preset (3 columns, large
   // cards, predictions off) - the safest starting point for new communicators.

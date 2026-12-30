@@ -225,7 +225,7 @@ export default function GuidesIntroPage() {
             Questions? Visit{' '}
             <Link href="/help" className="text-emerald-700 underline">/help</Link>{' '}
             or send us a note via{' '}
-            <Link href="/feedback" className="text-emerald-700 underline">/feedback</Link>.
+            <a href="mailto:privacy@8gi.org" className="text-emerald-700 underline">privacy@8gi.org</a>.
           </p>
         </footer>
       </article>
