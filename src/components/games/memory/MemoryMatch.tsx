@@ -13,7 +13,6 @@ export default function MemoryMatch() {
   const [phase, setPhase] = useState<"start" | "play" | "done">("start");
   const [cards, setCards] = useState<Card[]>([]);
   const [flippedIds, setFlippedIds] = useState<number[]>([]);
-  const [moves, setMoves] = useState(0);
   const [matches, setMatches] = useState(0);
   const lockRef = useRef(false);
 
@@ -27,7 +26,6 @@ export default function MemoryMatch() {
     );
     setCards(deck);
     setFlippedIds([]);
-    setMoves(0);
     setMatches(0);
     lockRef.current = false;
   };
@@ -45,7 +43,6 @@ export default function MemoryMatch() {
 
     if (newFlipped.length === 2) {
       lockRef.current = true;
-      setMoves((m) => m + 1);
       const [first, second] = newFlipped;
       const c1 = cards.find((c) => c.id === first)!;
       const c2 = cards.find((c) => c.id === id)!;
@@ -82,15 +79,13 @@ export default function MemoryMatch() {
     <div className="flex flex-col items-center justify-center h-full gap-6 p-4">
       <div className="text-8xl">&#x1F3C6;</div>
       <h2 className="text-3xl font-bold text-center" style={{ color: "#4ECDC4" }}>All Matched!</h2>
-      <p className="text-xl text-center text-gray-700">You found all pairs in <span className="font-bold text-2xl" style={{ color: "#FF6B6B" }}>{moves}</span> moves!</p>
       <button onClick={handleStart} className="px-8 py-3 rounded-2xl border-none bg-[#4ECDC4] text-white font-bold text-lg cursor-pointer">Play Again</button>
     </div>
   );
 
   return (
     <div className="flex flex-col h-full gap-4 p-3">
-      <div className="flex justify-between items-center">
-        <span className="font-bold text-gray-600">Moves: {moves}</span>
+      <div className="flex justify-end items-center">
         <span className="font-bold text-gray-600">Matches: {matches}/6</span>
       </div>
       <div className="grid grid-cols-3 gap-3 max-w-[320px] mx-auto flex-1 content-center">

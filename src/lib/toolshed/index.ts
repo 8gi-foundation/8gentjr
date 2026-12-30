@@ -13,7 +13,6 @@ export interface Tool {
   category: ToolCategory;
   route: string;
   unlocked: boolean;
-  stars: number;
   description: string;
 }
 
@@ -41,31 +40,28 @@ export const TOOL_CATEGORIES: Array<{
 
 export const TOOLS: Tool[] = [
   // Communicate
-  { id: 'aac-home', name: 'Talk', icon: '\uD83D\uDCAC', color: '#8BC34A', category: 'communicate', route: '/talk/core', unlocked: true, stars: 0, description: 'AAC communication board' },
-  { id: 'stories', name: 'Stories', icon: '\uD83D\uDCD6', color: '#9C27B0', category: 'communicate', route: '/stories', unlocked: true, stars: 0, description: 'Social stories' },
+  { id: 'aac-home', name: 'Talk', icon: '\uD83D\uDCAC', color: '#8BC34A', category: 'communicate', route: '/talk/core', unlocked: true, description: 'AAC communication board' },
+  { id: 'stories', name: 'Stories', icon: '\uD83D\uDCD6', color: '#9C27B0', category: 'communicate', route: '/stories', unlocked: true, description: 'Social stories' },
   // Create
-  { id: 'draw', name: 'Draw', icon: '\uD83C\uDFA8', color: '#FF9800', category: 'create', route: '/draw', unlocked: true, stars: 0, description: 'Drawing canvas' },
-  { id: 'music', name: 'Music', icon: '\uD83C\uDFB5', color: '#E91E63', category: 'create', route: '/music', unlocked: true, stars: 0, description: 'Music & beats' },
+  { id: 'draw', name: 'Draw', icon: '\uD83C\uDFA8', color: '#FF9800', category: 'create', route: '/draw', unlocked: true, description: 'Drawing canvas' },
+  { id: 'music', name: 'Music', icon: '\uD83C\uDFB5', color: '#E91E63', category: 'create', route: '/music', unlocked: true, description: 'Music & beats' },
   // Learn
-  { id: 'speech', name: 'Speech', icon: '\uD83D\uDC44', color: '#FF5722', category: 'learn', route: '/speech', unlocked: true, stars: 0, description: 'Speech therapy' },
-  { id: 'intuition', name: 'Game', icon: '\uD83C\uDFAE', color: '#9C27B0', category: 'learn', route: '/intuition', unlocked: true, stars: 0, description: 'Intuition game' },
-  { id: 'vsd', name: 'Scenes', icon: '\uD83D\uDDBC\uFE0F', color: '#2196F3', category: 'learn', route: '/vsd', unlocked: true, stars: 0, description: 'Visual scene displays' },
-  { id: 'science', name: 'Science', icon: '\uD83E\uDDEA', color: '#4ECDC4', category: 'learn', route: '/science', unlocked: true, stars: 0, description: 'Science experiments' },
+  { id: 'speech', name: 'Speech', icon: '\uD83D\uDC44', color: '#FF5722', category: 'learn', route: '/speech', unlocked: true, description: 'Speech therapy' },
+  { id: 'intuition', name: 'Game', icon: '\uD83C\uDFAE', color: '#9C27B0', category: 'learn', route: '/intuition', unlocked: true, description: 'Intuition game' },
+  { id: 'vsd', name: 'Scenes', icon: '\uD83D\uDDBC\uFE0F', color: '#2196F3', category: 'learn', route: '/vsd', unlocked: true, description: 'Visual scene displays' },
+  { id: 'science', name: 'Science', icon: '\uD83E\uDDEA', color: '#4ECDC4', category: 'learn', route: '/science', unlocked: true, description: 'Science experiments' },
   // Feel
-  { id: 'games', name: 'Games', icon: '\uD83C\uDFB2', color: '#FFEB3B', category: 'feel', route: '/games', unlocked: true, stars: 0, description: 'Fun games' },
+  { id: 'games', name: 'Games', icon: '\uD83C\uDFB2', color: '#FFEB3B', category: 'feel', route: '/games', unlocked: true, description: 'Fun games' },
   // Routine
-  { id: 'timer', name: 'Timer', icon: '\u23F0', color: '#00BCD4', category: 'routine', route: '/timer', unlocked: true, stars: 0, description: 'Visual countdown timer' },
-  { id: 'schedule', name: 'My Day', icon: '\uD83D\uDCC5', color: '#607D8B', category: 'routine', route: '/schedule', unlocked: true, stars: 0, description: 'Visual schedule' },
+  { id: 'timer', name: 'Timer', icon: '\u23F0', color: '#00BCD4', category: 'routine', route: '/timer', unlocked: true, description: 'Visual countdown timer' },
+  { id: 'schedule', name: 'My Day', icon: '\uD83D\uDCC5', color: '#607D8B', category: 'routine', route: '/schedule', unlocked: true, description: 'Visual schedule' },
   // Reward
-  { id: 'add', name: 'Add Card', icon: '\u2795', color: '#4CAF50', category: 'reward', route: '/add', unlocked: true, stars: 0, description: 'Create new cards' },
+  { id: 'add', name: 'Add Card', icon: '\u2795', color: '#4CAF50', category: 'reward', route: '/add', unlocked: true, description: 'Create new cards' },
 ];
 
 export function getToolsByCategory(category: ToolCategory): Tool[] {
   return TOOLS.filter((t) => t.category === category);
 }
 
-export function getTotalStars(): number {
-  return TOOLS.reduce((sum, t) => sum + t.stars, 0);
-}
 
 export const TOOLSHED_NAME = '8gent Jr';

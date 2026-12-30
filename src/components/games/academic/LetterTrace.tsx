@@ -23,7 +23,6 @@ export default function LetterTrace() {
   const [options, setOptions] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [round, setRound] = useState(1);
-  const [score, setScore] = useState(0);
   const [points, setPoints] = useState<{ x: number; y: number }[]>([]);
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasDrawn, setHasDrawn] = useState(false);
@@ -43,7 +42,7 @@ export default function LetterTrace() {
     setOptions(shuffle([l, ...wrong]));
   }, []);
 
-  const handleStart = () => { setPhase("play"); setRound(1); setScore(0); setTimeout(generate, 100); };
+  const handleStart = () => { setPhase("play"); setRound(1); setTimeout(generate, 100); };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -90,8 +89,6 @@ export default function LetterTrace() {
     if (feedback) return;
     if (l === letter) {
       setFeedback("correct");
-      const s = score + 1;
-      setScore(s);
       setTimeout(() => {
         setFeedback(null);
         if (round >= MAX_ROUNDS) setPhase("done");
@@ -116,7 +113,6 @@ export default function LetterTrace() {
     <div className="flex flex-col items-center justify-center h-full gap-6 p-4">
       <div className="text-8xl">&#x1F393;</div>
       <h2 className="text-3xl font-bold text-center" style={{ color: "#4ECDC4" }}>Letter Champion!</h2>
-      <p className="text-xl text-center text-gray-700">You traced <span className="font-bold text-2xl" style={{ color: "#FF6B6B" }}>{score}</span> letters perfectly!</p>
       <button onClick={handleStart} className="px-8 py-3 rounded-2xl border-none bg-[#4ECDC4] text-white font-bold text-lg cursor-pointer">Play Again</button>
     </div>
   );

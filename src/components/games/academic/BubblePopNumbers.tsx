@@ -15,7 +15,6 @@ export default function BubblePopNumbers() {
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [nextTarget, setNextTarget] = useState(1);
   const [round, setRound] = useState(1);
-  const [score, setScore] = useState(0);
   const [showWrong, setShowWrong] = useState(false);
 
   const generate = useCallback(() => {
@@ -27,13 +26,12 @@ export default function BubblePopNumbers() {
     setBubbles(newBubbles);
   }, []);
 
-  const handleStart = () => { setPhase("play"); setRound(1); setScore(0); setTimeout(generate, 100); };
+  const handleStart = () => { setPhase("play"); setRound(1); setTimeout(generate, 100); };
 
   const handleTap = (bubble: Bubble) => {
     if (bubble.popped) return;
     if (bubble.number === nextTarget) {
       setBubbles((prev) => prev.map((b) => b.id === bubble.id ? { ...b, popped: true } : b));
-      setScore((s) => s + 1);
       const next = nextTarget + 1;
       if (next <= MAX_NUMBER) {
         setNextTarget(next);
@@ -62,7 +60,6 @@ export default function BubblePopNumbers() {
     <div className="flex flex-col items-center justify-center h-full gap-6 p-4">
       <div className="text-8xl">&#x1F31F;</div>
       <h2 className="text-3xl font-bold text-center" style={{ color: "#4ECDC4" }}>You did it!</h2>
-      <p className="text-xl text-center text-gray-700">Popped <span className="font-bold text-2xl" style={{ color: "#FF6B6B" }}>{score}</span> bubbles!</p>
       <button onClick={handleStart} className="px-8 py-3 rounded-2xl border-none bg-[#4ECDC4] text-white font-bold text-lg cursor-pointer">Play Again</button>
     </div>
   );

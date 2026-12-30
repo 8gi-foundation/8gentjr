@@ -2,7 +2,7 @@
 
 /**
  * GamePlayer — fullscreen game dialog for SchoolTube.
- * Renders the selected game component with score tracking and completion celebration.
+ * Renders the selected game component.
  * Ported from NickOS — maps to existing game components in 8gent Jr.
  */
 
@@ -120,16 +120,12 @@ export default function GamePlayer({
   open,
   onOpenChange,
 }: GamePlayerProps) {
-  const [score, setScore] = useState(0);
-  const [showComplete, setShowComplete] = useState(false);
   const [gameKey, setGameKey] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (open) {
       dialogRef.current?.showModal();
-      setScore(0);
-      setShowComplete(false);
       setGameKey((k) => k + 1);
     } else {
       dialogRef.current?.close();
@@ -137,8 +133,6 @@ export default function GamePlayer({
   }, [open]);
 
   const handleRestart = () => {
-    setScore(0);
-    setShowComplete(false);
     setGameKey((k) => k + 1);
   };
 
@@ -158,12 +152,7 @@ export default function GamePlayer({
     >
       <div className="relative h-full w-full flex flex-col p-4">
         {/* Header */}
-        <div className="flex justify-between items-center mb-3">
-          <div className="bg-white rounded-2xl px-4 py-2 shadow-lg">
-            <span className="text-xl font-bold text-cyan-600">
-              Score: {score}
-            </span>
-          </div>
+        <div className="flex justify-end items-center mb-3">
           <div className="flex gap-2">
             <button
               onClick={handleRestart}
@@ -222,34 +211,6 @@ export default function GamePlayer({
               >
                 Go Back
               </button>
-            </div>
-          )}
-
-          {showComplete && (
-            <div className="absolute inset-0 bg-white rounded-3xl flex flex-col items-center justify-center gap-6">
-              <div className="text-6xl">
-                {"\uD83C\uDF89\uD83C\uDF8A\uD83E\uDD73"}
-              </div>
-              <h3 className="text-3xl font-bold text-cyan-600">Amazing!</h3>
-              <p className="text-xl text-gray-500">
-                You scored{" "}
-                <span className="font-bold text-cyan-600">{score}</span>{" "}
-                points!
-              </p>
-              <div className="flex gap-4">
-                <button
-                  onClick={handleRestart}
-                  className="px-8 py-4 text-lg font-bold rounded-2xl bg-cyan-500 hover:bg-cyan-600 text-white shadow-lg"
-                >
-                  Play Again
-                </button>
-                <button
-                  onClick={handleClose}
-                  className="px-8 py-4 text-lg font-bold rounded-2xl border-2 border-cyan-500 text-cyan-500 bg-white shadow-lg"
-                >
-                  Done
-                </button>
-              </div>
             </div>
           )}
         </div>

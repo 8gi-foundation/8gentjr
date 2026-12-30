@@ -14,7 +14,6 @@ export default function NumberOrder() {
   const [ascending, setAscending] = useState(true);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [round, setRound] = useState(1);
-  const [score, setScore] = useState(0);
   const [checked, setChecked] = useState(false);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
 
@@ -27,7 +26,7 @@ export default function NumberOrder() {
     setNumbers(shuffle([start, start + 1, start + 2, start + 3]));
   }, []);
 
-  const handleStart = () => { setPhase("play"); setRound(1); setScore(0); setTimeout(generate, 100); };
+  const handleStart = () => { setPhase("play"); setRound(1); setTimeout(generate, 100); };
 
   const swap = (i: number, j: number) => {
     setNumbers((prev) => { const n = [...prev]; [n[i], n[j]] = [n[j], n[i]]; return n; });
@@ -42,7 +41,6 @@ export default function NumberOrder() {
       : numbers.every((n, i) => i === 0 || n < numbers[i - 1]);
     if (ok) {
       setFeedback("correct");
-      setScore((s) => s + 1);
       setTimeout(() => {
         setFeedback(null);
         if (round >= MAX_ROUNDS) setPhase("done");
@@ -67,7 +65,6 @@ export default function NumberOrder() {
     <div className="flex flex-col items-center justify-center h-full gap-6 p-4">
       <div className="text-8xl">&#x1F947;</div>
       <h2 className="text-3xl font-bold text-center" style={{ color: "#FFE66D" }}>Number Ninja!</h2>
-      <p className="text-xl text-center text-gray-700">Ordered <span className="font-bold text-2xl" style={{ color: "#FF6B6B" }}>{score}</span> of {MAX_ROUNDS} correctly!</p>
       <button onClick={handleStart} className="px-8 py-3 rounded-2xl border-none text-white font-bold text-lg cursor-pointer" style={{ backgroundColor: "#4ECDC4" }}>Play Again</button>
     </div>
   );

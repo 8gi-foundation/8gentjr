@@ -22,7 +22,6 @@ export default function AnimalSounds() {
   const [phase, setPhase] = useState<"learn" | "quiz">("learn");
   const [options, setOptions] = useState<typeof animals>([]);
   const [picked, setPicked] = useState<string | null>(null);
-  const [score, setScore] = useState(0);
 
   const animal = animals[index];
   const done = index >= animals.length;
@@ -38,7 +37,6 @@ export default function AnimalSounds() {
     if (picked) return;
     setPicked(name);
     if (name === animal.name) {
-      setScore((s) => s + 1);
       setTimeout(() => { setIndex((i) => i + 1); setPhase("learn"); setPicked(null); }, 1200);
     } else {
       setTimeout(() => setPicked(null), 800);
@@ -50,10 +48,10 @@ export default function AnimalSounds() {
       <div className="text-center p-8">
         <div className="text-6xl">&#x1F3C6;</div>
         <h2 className="text-[28px] font-extrabold text-[#E8610A] mt-4 mb-2">
-          All Done! {score}/{animals.length}
+          All Done!
         </h2>
         <p className="text-gray-500">You learned all the animal sounds!</p>
-        <button onClick={() => { setIndex(0); setScore(0); setPhase("learn"); }}
+        <button onClick={() => { setIndex(0); setPhase("learn"); }}
           className="mt-4 px-8 py-3 rounded-2xl border-none bg-[#E8610A] text-white font-bold text-lg cursor-pointer">
           Play Again
         </button>

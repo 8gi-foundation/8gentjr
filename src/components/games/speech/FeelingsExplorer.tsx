@@ -21,7 +21,6 @@ export default function FeelingsExplorer() {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<"learn" | "quiz" | "result">("learn");
   const [picked, setPicked] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
 
   const f = feelings[index];
   const done = index >= feelings.length;
@@ -30,7 +29,6 @@ export default function FeelingsExplorer() {
     if (picked !== null) return;
     setPicked(i);
     if (i === f.answer) {
-      setScore((s) => s + 1);
       setTimeout(() => setPhase("result"), 1000);
     } else {
       setTimeout(() => setPicked(null), 700);
@@ -48,11 +46,10 @@ export default function FeelingsExplorer() {
       <div className="text-center p-8">
         <div className="text-6xl">&#x1F308;</div>
         <h2 className="text-[28px] font-extrabold text-[#9B59B6] mt-4 mb-2">Feelings Expert!</h2>
-        <p className="text-gray-500">You scored {score}/{feelings.length}!</p>
         <div className="flex justify-center gap-2 my-3">
           {feelings.map((fl) => <span key={fl.name} className="text-[32px]">{fl.emoji}</span>)}
         </div>
-        <button onClick={() => { setIndex(0); setScore(0); setPhase("learn"); setPicked(null); }}
+        <button onClick={() => { setIndex(0); setPhase("learn"); setPicked(null); }}
           className="mt-3 px-8 py-3 rounded-2xl border-none bg-[#9B59B6] text-white font-bold text-lg cursor-pointer">
           Play Again
         </button>

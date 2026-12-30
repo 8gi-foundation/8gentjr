@@ -13,8 +13,6 @@ function generateRound() {
 export default function CountingBalls() {
   const [round, setRound] = useState(generateRound);
   const [tapped, setTapped] = useState(0);
-  const [score, setScore] = useState(0);
-  const [total, setTotal] = useState(0);
   const [celebration, setCelebration] = useState(false);
   const [shake, setShake] = useState(false);
 
@@ -27,9 +25,7 @@ export default function CountingBalls() {
 
   const handleAnswer = useCallback((choice: number) => {
     if (celebration) return;
-    setTotal((t) => t + 1);
     if (choice === round.count) {
-      setScore((s) => s + 1);
       setCelebration(true);
       setTimeout(() => {
         setCelebration(false);
@@ -48,10 +44,6 @@ export default function CountingBalls() {
     <div className="text-center p-6 font-sans">
       <h2 className="text-[28px] mb-2">{"\u{1F9EE}"} Counting Balls</h2>
       <p className="text-gray-500 mb-4">Tap each ball, then pick the right number!</p>
-
-      <div className="text-sm mb-4 text-gray-400">
-        Score: <strong className="text-green-600">{score}</strong> / {total}
-      </div>
 
       {celebration && <div className="text-5xl mb-4">{"\u{1F389}"} Correct! {"\u{1F389}"}</div>}
 
