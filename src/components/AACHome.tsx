@@ -8,6 +8,7 @@
  */
 
 import Link from "next/link";
+import { MyWords } from "@/components/MyWords";
 import { AAC_CATEGORIES } from "@/lib/vocabulary";
 
 // Word counts per category (static — derived from phrase arrays in vocabulary.ts)
@@ -50,11 +51,12 @@ const SECTIONS = [
   },
 ];
 
-export default function AACHome() {
+export default function AACHome({ fresh = 0 }: { fresh?: number }) {
   const catMap = Object.fromEntries(AAC_CATEGORIES.map((c) => [c.id, c]));
 
   return (
-    <div className="flex flex-col gap-6 p-4 pb-8 overflow-y-auto">
+    <div className="flex flex-col gap-6 p-4 pb-8 h-full overflow-y-auto">
+      <MyWords fresh={fresh} />
       {SECTIONS.map((section) => (
         <div key={section.label}>
           {/* Section label */}

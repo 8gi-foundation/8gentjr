@@ -28,6 +28,7 @@ const TABS: { id: ViewMode; label: string; icon: string }[] = [
 
 export default function TalkPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("core");
+  const [added, setAdded] = useState(0);
   const { words: sentence } = useSentence();
 
   // Sentence text for QuickPhrases "save current sentence" prompt
@@ -64,13 +65,13 @@ export default function TalkPage() {
       {/* ── Main content ─────────────────────────────────── */}
       <div className="flex-1 overflow-hidden min-h-0" role="tabpanel">
         {viewMode === "core"     && <SupercoreGrid />}
-        {viewMode === "browse"   && <AACHome />}
+        {viewMode === "browse"   && <AACHome fresh={added} />}
         {viewMode === "phrases"  && <QuickPhrases currentSentence={sentenceText} />}
         {viewMode === "keyboard" && <KeyboardSurface />}
       </div>
 
       {/* ── Parent voice card creator — floating mic ─────── */}
-      <VoiceCardCreator />
+      <VoiceCardCreator onSaved={() => setAdded((n) => n + 1)} />
     </div>
   );
 }
