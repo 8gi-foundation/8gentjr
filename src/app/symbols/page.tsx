@@ -4,7 +4,7 @@ import SymbolSearch from "@/components/SymbolSearch";
 export const metadata: Metadata = {
   title: "Symbol Search - 8gent Jr",
   description:
-    "Browse and search 46,000+ ARASAAC pictographic symbols for AAC communication boards.",
+    "Search the picture symbols in 8gent Jr.",
 };
 
 export default function SymbolsPage() {
@@ -15,7 +15,7 @@ export default function SymbolsPage() {
           Symbol Search
         </h1>
         <p className="text-gray-500 text-[15px] m-0 mb-2">
-          Browse 46,000+ ARASAAC pictographic symbols for communication boards.
+          Search the picture symbols in 8gent Jr.
         </p>
       </header>
       <SymbolSearch />

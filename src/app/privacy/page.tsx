@@ -78,7 +78,9 @@ export default function PrivacyPage() {
         <Part title="If you gave us something earlier">
           <p>
             Until 30 December 2026 a parent could enter an email address, create an account or send feedback. Words
-            entered for songs, for the parent chat and for spoken voices could be sent to services we used for that. Write to{' '}
+            entered for songs, for the parent chat and for spoken voices could be sent to services we used for that. When
+            you spoke a phrase instead of typing it, your browser may have sent the sound to its maker&apos;s speech
+            service. Words typed into the symbol search were sent to ARASAAC. Write to{' '}
             <a href={`mailto:${MAIL}`} className="text-[var(--brand-accent)] underline">
               {MAIL}
             </a>{' '}

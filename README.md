@@ -53,10 +53,10 @@ Terminology used in this codebase and why it matters. Using the wrong term confu
 | **Talk (Supercore)** | `/talk` | 50-word core vocabulary grid following Modified Fitzgerald Key colour coding. Fixed motor-planned positions. Three views: Core grid, Browse categories, Quick Phrases |
 | **Browse Categories** | `/talk` (browse tab) | Category-based AAC board. Tap a category to see symbols, tap a symbol to speak |
 | **Quick Phrases** | `/talk` (phrases tab) | Saved sentences with 4 input methods for rapid communication |
-| **Voice Card Creator** | via Talk | Create custom AAC cards with symbol search and voice recording |
+| **Voice Card Creator** | via Talk | Create custom AAC cards with symbol search |
 | **Visual Scenes (VSD)** | `/vsd` | Scene-based AAC. Contextual images (kitchen, playground, bedroom, school, park) with tappable hotspots that speak gestalt phrases |
 | **Sentence Builder** | via AAC | Build sentences from symbols with shared sentence bar and TTS output |
-| **Symbol Search** | `/symbols` | Search 46,000+ ARASAAC pictographic symbols |
+| **Symbol Search** | `/symbols` | Search the picture symbols in 8gent Jr |
 
 ### Games (SchoolTube)
 

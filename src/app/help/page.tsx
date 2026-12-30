@@ -206,7 +206,7 @@ export default function HelpPage() {
         >
           <strong>For schools:</strong> If 8gentjr.com is blocked by your network, ask your IT admin to whitelist{' '}
           <code className="bg-white/60 px-1 rounded text-xs">8gentjr.com</code>. It&apos;s a free educational tool for
-          neurodivergent children, and most content filters approve it immediately.
+          neurodivergent children.
         </div>
       </div>
     </div>
